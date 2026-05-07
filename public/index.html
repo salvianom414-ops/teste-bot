@@ -3,632 +3,1292 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>developer ghost</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<title>GHOST STORE — Premium Digital Products</title>
+<meta name="description" content="Bots, Sites e Scripts Premium. Aprenda a ser Full Stack Developer com GHOST.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;user-select:none;}
-:root{--red:#ff0000;--glow:rgba(255,0,0,0.55);}
-html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--red);cursor:none;}
-@media(max-width:600px){html,body{cursor:auto;overflow-y:auto;overflow-x:hidden;}}
-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#030303;--bg2:#070707;--bg3:#0b0b0b;
+  --red:#c8102e;--red2:rgba(200,16,46,0.1);--red-glow:rgba(200,16,46,0.45);
+  --gold:#b8952a;--gold2:rgba(184,149,42,0.12);
+  --text:#e8e0d4;--text2:rgba(232,224,212,0.45);--text3:rgba(232,224,212,0.2);
+  --border:rgba(232,224,212,0.06);--border-red:rgba(200,16,46,0.2);
+  --border-gold:rgba(184,149,42,0.25);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;overflow-x:hidden;cursor:none;}
+@media(max-width:768px){body{cursor:auto;}}
 
-.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
-  background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,0.82) 100%);}
-.scanlines{position:fixed;inset:0;pointer-events:none;z-index:3;
-  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.055) 2px,rgba(0,0,0,0.055) 4px);}
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;animation:na 0.4s steps(1) infinite;}
+@keyframes na{0%{background-position:0 0;}25%{background-position:-40px 20px;}50%{background-position:20px -30px;}75%{background-position:-10px 35px;}100%{background-position:30px -10px;}}
+
+/* PROGRESS */
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--red);z-index:99999;width:0%;box-shadow:0 0 8px var(--red-glow);}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:#000;z-index:999999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  transition:opacity 0.9s ease,visibility 0.9s;}
+#loader.done{opacity:0;visibility:hidden;}
+.loader-logo{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;
+  letter-spacing:10px;opacity:0;animation:lf 0.5s ease 0.4s forwards;}
+.loader-logo em{color:var(--red);font-style:normal;}
+@keyframes lf{to{opacity:1;}}
+.loader-bar-w{width:180px;height:1px;background:var(--border);}
+.loader-bar{height:100%;background:var(--red);width:0%;animation:lb 2s ease forwards;box-shadow:0 0 8px var(--red-glow);}
+@keyframes lb{0%{width:0%;}60%{width:75%;}100%{width:100%;}}
+.loader-sub{font-size:8px;letter-spacing:5px;color:var(--text3);}
 
 /* CURSOR */
-.cursor{position:fixed;width:5px;height:5px;background:var(--red);border-radius:50%;
-  pointer-events:none;z-index:99999;box-shadow:0 0 8px var(--red),0 0 18px var(--glow);
-  transition:width 0.2s,height 0.2s,background 0.2s,box-shadow 0.2s;}
-.cursor.hover{width:10px;height:10px;background:#ff6666;box-shadow:0 0 16px #ff6666,0 0 30px var(--glow);}
-.cursor-ring{position:fixed;width:26px;height:26px;border:1px solid rgba(255,0,0,0.45);
-  border-radius:50%;pointer-events:none;z-index:99998;transition:width 0.2s,height 0.2s,border-color 0.2s;}
-.cursor-ring.hover{width:36px;height:36px;border-color:rgba(255,100,100,0.7);}
-@media(max-width:600px){.cursor,.cursor-ring{display:none;}}
+.cur-dot{position:fixed;width:5px;height:5px;background:#fff;border-radius:50%;pointer-events:none;z-index:99999;}
+.cur-ring{position:fixed;width:28px;height:28px;border:1px solid rgba(255,255,255,0.25);border-radius:50%;pointer-events:none;z-index:99998;transition:width 0.2s,height 0.2s,border-color 0.2s;}
+.cur-ring.on{width:44px;height:44px;border-color:var(--red);}
+@media(max-width:768px){.cur-dot,.cur-ring{display:none;}}
 
-/* GLITCH OVERLAY */
-#glitchOverlay{position:fixed;inset:0;pointer-events:none;z-index:99990;opacity:0;}
-#glitchOverlay.active{animation:glitchScreen 0.75s ease forwards;}
-@keyframes glitchScreen{
-  0%{opacity:0;}5%{opacity:1;background:rgba(255,0,0,0.08);}
-  10%{opacity:0.6;transform:translateX(-5px);}15%{opacity:0.9;transform:translateX(5px) scaleY(1.01);}
-  20%{opacity:0;transform:none;background:none;}30%{opacity:0.8;transform:translateX(-7px);background:rgba(0,200,255,0.04);}
-  35%{opacity:0.3;transform:translateX(4px);}60%{opacity:0.15;}80%{opacity:0.05;}100%{opacity:0;transform:none;}
+/* CANVAS */
+#bgc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.45;}
+
+/* FLOATING SOCIAL ICONS */
+#floatIcons{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.ficon{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;
+  font-size:22px;opacity:0;border-radius:50%;
+  animation:floatUp linear infinite;}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(0) rotate(0deg) scale(0.8);}
+  10%{opacity:1;}
+  80%{opacity:0.6;}
+  95%{opacity:0;}
+  100%{opacity:0;transform:translateY(-110vh) rotate(360deg) scale(1.2);}
 }
 
-/* HACK MODE OVERLAY */
-#hackOverlay{position:fixed;inset:0;pointer-events:none;z-index:99980;opacity:0;
-  background:rgba(0,255,0,0.04);transition:opacity 0.5s;}
-#hackOverlay.on{opacity:1;}
-#hackMsg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-  font-family:'Orbitron',monospace;font-size:40px;font-weight:900;
-  color:#00ff00;letter-spacing:12px;text-shadow:0 0 30px #00ff00,0 0 60px rgba(0,255,0,0.5);
-  z-index:99985;opacity:0;pointer-events:none;transition:opacity 0.3s;}
-#hackMsg.on{opacity:1;}
+/* DISCOUNT BANNER */
+#dbanner{background:linear-gradient(90deg,#8b0000,var(--red),#8b0000);
+  padding:10px 24px;text-align:center;font-size:9px;letter-spacing:3px;
+  color:#fff;position:relative;z-index:900;display:flex;align-items:center;
+  justify-content:center;gap:16px;flex-wrap:wrap;}
+#dTimer{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;
+  background:rgba(0,0,0,0.35);padding:3px 12px;letter-spacing:2px;}
+.dbclose{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;font-size:11px;}
+.dbclose:hover{color:#fff;}
 
-/* MUSIC TOGGLE */
-#musicBtn{position:fixed;top:18px;right:18px;z-index:9000;
-  width:38px;height:38px;border:1px solid rgba(255,0,0,0.3);border-radius:3px;
-  background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;
-  cursor:pointer;transition:border-color 0.3s,box-shadow 0.3s;backdrop-filter:blur(6px);}
-#musicBtn:hover{border-color:rgba(255,0,0,0.7);box-shadow:0 0 12px rgba(255,0,0,0.2);}
-#musicBtn i{font-size:13px;color:rgba(255,0,0,0.6);transition:color 0.3s;}
-#musicBtn.playing i{color:var(--red);}
-.music-waves{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:flex-end;gap:2px;height:8px;}
-.mw{width:2px;background:var(--red);border-radius:1px;min-height:2px;
-  animation:mwave 0.8s ease-in-out infinite;}
-.mw:nth-child(1){animation-delay:0s;}
-.mw:nth-child(2){animation-delay:0.15s;}
-.mw:nth-child(3){animation-delay:0.3s;}
-.mw:nth-child(4){animation-delay:0.15s;}
-@keyframes mwave{0%,100%{height:2px;}50%{height:8px;}}
-#musicBtn:not(.playing) .music-waves{display:none;}
-#musicBtn:not(.playing) i{opacity:0.4;}
+/* NAV */
+nav{position:sticky;top:0;z-index:1000;padding:18px 64px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(3,3,3,0.94);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);transition:padding 0.3s;}
+nav.compact{padding:12px 64px;}
+.nav-logo{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;letter-spacing:6px;
+  color:var(--text);text-decoration:none;}
+.nav-logo em{color:var(--red);font-style:normal;}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{font-size:8px;letter-spacing:3px;color:var(--text2);text-decoration:none;
+  text-transform:uppercase;transition:color 0.3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;
+  background:var(--red);transition:width 0.3s;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{font-size:8px;letter-spacing:3px;padding:9px 22px;border:1px solid var(--border-red);
+  color:var(--red);text-decoration:none;transition:all 0.3s;text-transform:uppercase;}
+.nav-cta:hover{background:var(--red);color:#fff;box-shadow:0 0 20px var(--red-glow);}
+@media(min-width:1001px){.nav-cta{display:inline-block!important;}#navHam{display:none!important;}}
 
-/* INTRO */
-#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;
-  align-items:flex-start;padding:0 10vw;background:#000;z-index:9999;cursor:pointer;
-  transition:opacity 0.9s ease;}
-#intro.hide{opacity:0;pointer-events:none;}
-.boot-header{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;
-  color:rgba(255,0,0,0.3);margin-bottom:24px;}
-.boot-lines{font-family:'Share Tech Mono',monospace;font-size:12px;
-  color:rgba(255,80,80,0.7);line-height:2.1;min-height:180px;}
-.boot-line{opacity:0;transform:translateX(-6px);transition:opacity 0.3s ease,transform 0.3s ease;}
-.boot-line.show{opacity:1;transform:none;}
-.boot-line .ok{color:#00ff88;margin-left:8px;}
-.boot-prompt{margin-top:24px;font-family:'Share Tech Mono',monospace;font-size:13px;
-  letter-spacing:4px;color:var(--red);display:flex;align-items:center;gap:10px;
-  opacity:0;transition:opacity 0.5s;}
-.boot-prompt.show{opacity:1;}
-.boot-caret{width:8px;height:14px;background:var(--red);animation:caret 1s step-end infinite;}
-@keyframes caret{50%{opacity:0;}}
+/* ── MOBILE FIXES ── */
+@media(max-width:768px){
+  /* Hero buttons stack */
+  .hero-btns{flex-direction:column;align-items:center;}
+  .btn-p,.btn-s,.btn-gold{width:100%;max-width:280px;text-align:center;padding:14px 20px;}
 
-/* MAIN */
-.main{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;
-  opacity:0;pointer-events:none;position:relative;z-index:10;transition:opacity 0.8s ease;}
-.main.show{opacity:1;pointer-events:auto;}
+  /* Hero stats 2 per row */
+  .hero-stats{gap:24px;}
+  .hero-stats .stat{flex:1 1 40%;}
 
-/* CARD */
-.card{width:340px;max-width:100%;padding:28px 26px 22px;text-align:center;position:relative;
-  background:rgba(2,0,0,0.84);border:1px solid rgba(255,0,0,0.2);border-radius:3px;
-  backdrop-filter:blur(16px);transform:translateY(30px) perspective(1000px);opacity:0;
-  transition:transform 0.9s cubic-bezier(0.16,1,0.3,1),opacity 0.9s ease,box-shadow 0.2s;
-  will-change:transform;}
-.card.in{transform:translateY(0) perspective(1000px);opacity:1;}
+  /* How steps */
+  .how-step{padding:24px 18px;}
 
-.grain{position:absolute;inset:0;border-radius:3px;pointer-events:none;opacity:0.032;z-index:25;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size:128px;animation:grainShift 0.35s steps(1) infinite;}
-@keyframes grainShift{0%{background-position:0 0;}25%{background-position:-28px 14px;}50%{background-position:14px -18px;}75%{background-position:-8px 22px;}100%{background-position:18px -4px;}}
+  /* Custom cards */
+  .custom-card{padding:28px 22px;}
 
-.card-sweep{position:absolute;top:0;left:0;width:100%;height:2px;
-  background:linear-gradient(90deg,transparent,var(--red),transparent);
-  animation:sweepCard 1.1s ease forwards;pointer-events:none;z-index:20;}
-@keyframes sweepCard{0%{top:0;opacity:1;}100%{top:100%;opacity:0;}}
-.card::after{content:'';position:absolute;inset:0;border-radius:3px;pointer-events:none;
-  box-shadow:inset 0 0 60px rgba(255,0,0,0.04),0 0 60px rgba(255,0,0,0.08);}
-.card-glow{position:absolute;top:-1px;left:15%;width:70%;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,0,0,0.7),transparent);
-  animation:glowBar 3.5s ease-in-out infinite;}
-@keyframes glowBar{0%,100%{opacity:0.25;left:20%;width:60%;}50%{opacity:1;left:10%;width:80%;}}
+  /* Mentor screen smaller */
+  .mentor-screen{font-size:10px;}
 
-.c{position:absolute;width:12px;height:12px;}
-.c.tl{top:-1px;left:-1px;border-top:2px solid var(--red);border-left:2px solid var(--red);}
-.c.tr{top:-1px;right:-1px;border-top:2px solid var(--red);border-right:2px solid var(--red);}
-.c.bl{bottom:-1px;left:-1px;border-bottom:2px solid var(--red);border-left:2px solid var(--red);}
-.c.br{bottom:-1px;right:-1px;border-bottom:2px solid var(--red);border-right:2px solid var(--red);}
+  /* Products grid single col */
+  .pgrid{grid-template-columns:1fr;}
 
-/* AVATAR */
-.avatar-wrap{position:relative;width:128px;height:128px;margin:0 auto 14px;}
-.ring1{position:absolute;inset:-8px;border-radius:50%;
-  border:1px solid rgba(255,0,0,0.18);animation:spin1 15s linear infinite;}
-.ring1::before{content:'';position:absolute;top:50%;left:-4px;width:7px;height:7px;
-  background:var(--red);border-radius:50%;transform:translateY(-50%);
-  box-shadow:0 0 12px var(--red),0 0 24px rgba(255,0,0,0.5);}
-.ring2{position:absolute;inset:-16px;border-radius:50%;
-  border:1px solid rgba(255,0,0,0.07);animation:spin1 25s linear infinite reverse;}
-.ring2::after{content:'';position:absolute;bottom:6px;right:6px;width:4px;height:4px;
-  background:rgba(255,0,0,0.6);border-radius:50%;box-shadow:0 0 8px rgba(255,0,0,0.6);}
-@keyframes spin1{to{transform:rotate(360deg);}}
-.avatar{width:128px;height:128px;border-radius:50%;overflow:hidden;position:relative;
-  border:2px solid rgba(255,0,0,0.45);
-  box-shadow:0 0 0 1px rgba(255,0,0,0.1),0 0 28px rgba(255,0,0,0.2);
-  transition:box-shadow 0.4s ease;}
-.avatar:hover{box-shadow:0 0 0 1px rgba(255,0,0,0.3),0 0 45px rgba(255,0,0,0.5),0 0 90px rgba(255,0,0,0.15);}
-.avatar img{width:100%;height:100%;object-fit:cover;display:block;
-  pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;}
-.avatar-shield{position:absolute;inset:0;z-index:10;background:transparent;}
-.avatar-scan{position:absolute;left:0;width:100%;height:2px;top:0;
-  background:linear-gradient(90deg,transparent,rgba(255,120,120,0.65),transparent);
-  animation:avScan 3.5s ease-in-out infinite;pointer-events:none;z-index:9;}
-@keyframes avScan{0%{top:-1%;opacity:0;}15%{opacity:1;}85%{opacity:0.5;}100%{top:101%;opacity:0;}}
+  /* Testimonials single col */
+  .tgrid{grid-template-columns:1fr;}
 
-/* STATUS ROW */
-.status-row{display:flex;align-items:center;justify-content:center;gap:14px;
-  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;
-  color:rgba(255,0,0,0.4);margin:8px 0 3px;}
-.sdot{width:5px;height:5px;border-radius:50%;background:#00ff88;
-  box-shadow:0 0 8px #00ff88;animation:sdotAnim 2s ease-in-out infinite;}
-@keyframes sdotAnim{0%,100%{opacity:1;}50%{opacity:0.2;box-shadow:none;}}
+  /* Modal full width */
+  .mbox{padding:28px 20px;}
 
-/* CLOCK */
-.clock{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;
-  color:rgba(255,0,0,0.5);margin-bottom:4px;
-  text-shadow:0 0 8px rgba(255,0,0,0.3);}
+  /* Footer */
+  footer{padding:40px 24px 28px;}
 
-.uptime{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;
-  color:rgba(255,0,0,0.25);margin-bottom:6px;}
+  /* Floating icons fewer on mobile */
+  #floatIcons .ficon:nth-child(n+5){display:none;}
 
-.visitors{display:inline-flex;align-items:center;gap:6px;
-  font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;
-  color:rgba(255,0,0,0.28);margin-bottom:10px;}
-.visitors i{font-size:8px;opacity:0.6;}
+  /* Section padding */
+  section{padding:52px 20px;}
 
-/* NAME */
-.name{font-family:'Orbitron',monospace;font-size:25px;font-weight:900;
-  letter-spacing:9px;margin-bottom:4px;cursor:pointer;min-height:36px;
-  text-shadow:0 0 18px var(--red),0 0 45px rgba(255,0,0,0.3);
-  transition:letter-spacing 0.2s;}
-.name:hover{letter-spacing:13px;text-shadow:0 0 30px var(--red),0 0 60px rgba(255,0,0,0.5);}
-.name-caret{display:inline-block;width:3px;height:22px;background:var(--red);
-  vertical-align:middle;margin-left:2px;animation:caret 0.7s step-end infinite;}
+  /* Custom list single col */
+  .custom-list{grid-template-columns:1fr;}
+}
+@media(max-width:1000px){nav{padding:14px 24px;}.nav-links{display:none;}}
 
-/* HACK HINT */
-.hack-hint{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;
-  color:rgba(255,0,0,0.15);margin-bottom:4px;}
+/* HAMBURGER */
+.nav-ham{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;z-index:1001;}
+.nav-ham span{display:block;width:22px;height:1px;background:var(--text);transition:all 0.3s;}
+.nav-ham.open span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.nav-ham.open span:nth-child(2){opacity:0;}
+.nav-ham.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+@media(max-width:1000px){.nav-ham{display:flex;}}
 
-.divider{margin:8px auto 10px;width:44px;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,0,0,0.45),transparent);}
+/* MOBILE DRAWER */
+#mobileMenu{position:fixed;top:0;right:-100%;width:75%;max-width:280px;height:100vh;
+  background:rgba(7,7,7,0.98);backdrop-filter:blur(20px);
+  border-left:1px solid var(--border-red);z-index:9999;
+  display:flex;flex-direction:column;padding:80px 32px 40px;
+  transition:right 0.35s cubic-bezier(0.16,1,0.3,1);}
+#mobileMenu.open{right:0;}
+#mobileMenu ul{list-style:none;display:flex;flex-direction:column;gap:2px;}
+#mobileMenu ul li a{display:block;padding:14px 0;font-size:11px;letter-spacing:3px;
+  color:var(--text2);text-decoration:none;text-transform:uppercase;
+  border-bottom:1px solid var(--border);transition:color 0.3s,padding-left 0.3s;}
+#mobileMenu ul li a:hover{color:var(--red);padding-left:8px;}
+.mob-cta{display:block;margin-top:28px;padding:14px;background:var(--red);
+  color:#fff;text-align:center;text-decoration:none;
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;transition:all 0.3s;}
+.mob-cta:hover{box-shadow:0 0 20px var(--red-glow);}
+.mob-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9998;
+  opacity:0;pointer-events:none;transition:opacity 0.35s;}
+.mob-overlay.open{opacity:1;pointer-events:auto;}
 
-/* BIO */
-.bio{font-family:'Share Tech Mono',monospace;font-size:11px;
-  letter-spacing:2px;line-height:2.5;color:rgba(255,80,80,0.6);}
-.bio-line{display:block;overflow:hidden;white-space:nowrap;width:0;transition:width 0.65s ease;}
-.bio-line.typed{width:100%;}
-.bio-line::before{content:'> ';color:rgba(255,0,0,0.3);}
+/* SECTIONS */
+section{padding:96px 64px;position:relative;z-index:2;}
+@media(max-width:768px){section{padding:60px 24px;}}
+.slabel{font-size:8px;letter-spacing:5px;color:var(--red);text-transform:uppercase;margin-bottom:12px;display:block;}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,56px);
+  font-weight:300;color:var(--text);line-height:1.1;margin-bottom:14px;}
+.stitle em{font-style:italic;color:var(--red);}
+.stitle.gold em{color:var(--gold);}
+.ssub{font-size:10px;letter-spacing:2px;color:var(--text2);line-height:2.2;max-width:500px;}
 
-/* SKILLS */
-.skills{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px 0 8px;}
-.skill{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1.5px;
-  padding:3px 9px;border:1px solid rgba(255,0,0,0.18);border-radius:2px;
-  color:rgba(255,80,80,0.5);background:rgba(255,0,0,0.02);
-  opacity:0;transform:scale(0.8);
-  transition:opacity 0.35s ease,transform 0.35s ease,border-color 0.25s,color 0.25s,background 0.25s;}
-.skill.in{opacity:1;transform:scale(1);}
-.skill:hover{border-color:rgba(255,0,0,0.55);color:var(--red);background:rgba(255,0,0,0.07);
-  box-shadow:0 0 8px rgba(255,0,0,0.12);}
+/* DIVIDER */
+.sdiv{height:1px;background:linear-gradient(90deg,transparent,var(--border-red),transparent);margin:0 64px;}
+@media(max-width:768px){.sdiv{margin:0 24px;}}
 
-/* VISUALIZER */
-.visualizer{display:flex;align-items:flex-end;justify-content:center;
-  gap:3px;height:22px;margin:10px 0 14px;opacity:0.7;}
-.vbar{width:3px;border-radius:2px 2px 0 0;min-height:2px;}
+/* REVEAL */
+.rev{opacity:0;transform:translateY(26px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.rev.vis{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.d4{transition-delay:.4s}.d5{transition-delay:.5s}.d6{transition-delay:.6s}
 
-/* LINKS */
-.links{display:flex;flex-direction:column;gap:7px;}
-.links a{display:flex;justify-content:space-between;align-items:center;
-  padding:11px 15px;border:1px solid rgba(255,0,0,0.16);border-radius:3px;
-  text-decoration:none;color:rgba(255,100,100,0.72);
-  font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:2px;
-  position:relative;overflow:hidden;background:rgba(255,0,0,0.018);
-  opacity:0;transform:translateX(-10px);
-  transition:opacity 0.4s ease,transform 0.4s ease,border-color 0.3s,color 0.3s,background 0.3s,box-shadow 0.3s;}
-.links a.in{opacity:1;transform:translateX(0);}
-.links a .ll{display:flex;align-items:center;gap:10px;}
-.links a .ll i{transition:transform 0.3s,text-shadow 0.3s;}
-.links a .la{font-size:10px;opacity:0.2;transition:all 0.3s;}
-.links a::before{content:'';position:absolute;left:-100%;top:0;width:100%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,0,0,0.07),transparent);
-  transition:left 0.5s ease;}
-.links a:hover::before{left:100%;}
-.links a:hover{border-color:rgba(255,0,0,0.48);color:#ff3333;
-  background:rgba(255,0,0,0.05);
-  box-shadow:0 0 18px rgba(255,0,0,0.1),inset 0 0 18px rgba(255,0,0,0.04);
-  transform:translateX(4px)!important;}
-.links a:hover .la{opacity:1;transform:translateX(5px);}
-.links a:hover .ll i{transform:scale(1.2);text-shadow:0 0 12px currentColor;}
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  text-align:center;overflow:hidden;padding:120px 24px 80px;}
+.hero-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(200,16,46,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(200,16,46,0.03) 1px,transparent 1px);
+  background-size:70px 70px;
+  mask-image:radial-gradient(ellipse at center,black 15%,transparent 70%);}
+.hero-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:900px;height:900px;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(200,16,46,0.08) 0%,transparent 55%);}
+.hero-content{position:relative;z-index:2;max-width:860px;}
+.hbadge{display:inline-flex;align-items:center;gap:10px;font-size:8px;letter-spacing:5px;
+  color:var(--red);border:1px solid var(--border-red);padding:7px 18px;margin-bottom:40px;
+  background:rgba(200,16,46,0.04);opacity:0;animation:fup 0.8s ease 0.3s forwards;}
+.bdot{width:4px;height:4px;background:var(--red);border-radius:50%;animation:bp 2s ease-in-out infinite;}
+@keyframes bp{0%,100%{opacity:1;}50%{opacity:0.1;}}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,8vw,104px);
+  font-weight:300;line-height:1.03;letter-spacing:-1px;margin-bottom:24px;
+  opacity:0;animation:fup 0.9s ease 0.5s forwards;}
+.hero-title em{font-style:italic;color:var(--red);text-shadow:0 0 60px rgba(200,16,46,0.3);}
+.hero-title strong{font-weight:600;}
+.hero-sub{font-size:10px;letter-spacing:3px;color:var(--text2);
+  max-width:480px;margin:0 auto 48px;line-height:2.3;
+  opacity:0;animation:fup 0.9s ease 0.7s forwards;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:fup 0.9s ease 0.9s forwards;}
+.btn-p{padding:15px 42px;background:var(--red);color:#fff;text-decoration:none;
+  font-size:9px;letter-spacing:4px;text-transform:uppercase;transition:all 0.3s;
+  position:relative;overflow:hidden;}
+.btn-p::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.1);
+  transform:translateX(-100%);transition:transform 0.3s;}
+.btn-p:hover::after{transform:translateX(0);}
+.btn-p:hover{box-shadow:0 0 40px var(--red-glow);}
+.btn-s{padding:15px 42px;border:1px solid var(--border);color:var(--text2);
+  text-decoration:none;font-size:9px;letter-spacing:4px;text-transform:uppercase;transition:all 0.3s;}
+.btn-s:hover{border-color:rgba(232,224,212,0.3);color:var(--text);}
+.btn-gold{padding:15px 42px;background:transparent;border:1px solid var(--border-gold);
+  color:var(--gold);text-decoration:none;font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  transition:all 0.3s;}
+.btn-gold:hover{background:var(--gold);color:#000;box-shadow:0 0 30px rgba(184,149,42,0.3);}
+.hero-stats{display:flex;justify-content:center;gap:60px;flex-wrap:wrap;
+  margin-top:72px;padding-top:40px;border-top:1px solid var(--border);
+  opacity:0;animation:fup 0.9s ease 1.1s forwards;}
+.stat-n{font-family:'Orbitron',monospace;font-size:28px;font-weight:700;
+  color:var(--text);display:block;letter-spacing:2px;}
+.stat-n sup{font-size:13px;color:var(--red);}
+.stat-l{font-size:8px;letter-spacing:4px;color:var(--text2);margin-top:6px;display:block;}
+.hero-scroll{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fup 0.9s ease 1.3s forwards;}
+.scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,var(--red),transparent);
+  animation:sp 2s ease-in-out infinite;}
+@keyframes sp{0%,100%{opacity:0.3;height:28px;}50%{opacity:1;height:48px;}}
+.scroll-txt{font-size:7px;letter-spacing:5px;color:var(--text3);}
+@keyframes fup{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HOW IT WORKS ── */
+#how{background:var(--bg2);}
+.how-h{text-align:center;margin-bottom:64px;}
+.how-h .ssub{margin:0 auto;}
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;position:relative;}
+.how-grid::before{content:'';position:absolute;top:52px;left:10%;right:10%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border-red),var(--border-red),transparent);
+  pointer-events:none;z-index:0;}
+@media(max-width:768px){.how-grid::before{display:none;}}
+.how-step{background:var(--bg);border:1px solid var(--border);padding:32px 24px;
+  text-align:center;position:relative;z-index:1;transition:all 0.4s;}
+.how-step:hover{border-color:var(--border-red);transform:translateY(-4px);}
+.how-n{font-family:'Orbitron',monospace;font-size:40px;font-weight:900;
+  color:rgba(200,16,46,0.1);line-height:1;margin-bottom:16px;transition:color 0.3s;}
+.how-step:hover .how-n{color:rgba(200,16,46,0.22);}
+.how-icon{width:44px;height:44px;border:1px solid var(--border-red);
+  display:flex;align-items:center;justify-content:center;color:var(--red);
+  font-size:15px;margin:0 auto 16px;transition:box-shadow 0.3s;}
+.how-step:hover .how-icon{box-shadow:0 0 20px rgba(200,16,46,0.2);}
+.how-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;
+  color:var(--text);margin-bottom:8px;}
+.how-desc{font-size:9px;letter-spacing:1px;color:var(--text2);line-height:2;}
+
+/* ── CUSTOM SERVICES ── */
+#custom{background:var(--bg3);}
+.custom-wrap{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:52px;}
+@media(max-width:900px){.custom-wrap{grid-template-columns:1fr;}}
+.custom-card{background:var(--bg2);border:1px solid var(--border);padding:40px 36px;
+  position:relative;overflow:hidden;transition:all 0.4s;cursor:pointer;}
+.custom-card::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--red2),transparent);opacity:0;transition:opacity 0.4s;}
+.custom-card:hover::before{opacity:1;}
+.custom-card:hover{border-color:var(--border-red);}
+.custom-card.gold-card{border-color:rgba(184,149,42,0.15);}
+.custom-card.gold-card::before{background:linear-gradient(135deg,var(--gold2),transparent);}
+.custom-card.gold-card:hover{border-color:var(--border-gold);}
+.custom-icon-big{font-size:40px;color:var(--red);margin-bottom:20px;display:block;
+  opacity:0.7;transition:opacity 0.3s;}
+.custom-card.gold-card .custom-icon-big{color:var(--gold);}
+.custom-card:hover .custom-icon-big{opacity:1;}
+.custom-tag{font-size:8px;letter-spacing:4px;color:var(--red);margin-bottom:12px;display:block;}
+.custom-card.gold-card .custom-tag{color:var(--gold);}
+.custom-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;
+  color:var(--text);margin-bottom:14px;line-height:1.2;}
+.custom-desc{font-size:10px;letter-spacing:1px;color:var(--text2);line-height:2.1;margin-bottom:24px;}
+.custom-list{list-style:none;margin-bottom:28px;display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+@media(max-width:600px){.custom-list{grid-template-columns:1fr;}}
+.custom-list li{font-size:9px;letter-spacing:1px;color:var(--text2);
+  padding:8px 0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;}
+.custom-list li::before{content:'';width:3px;height:3px;background:var(--red);border-radius:50%;flex-shrink:0;}
+.custom-card.gold-card .custom-list li::before{background:var(--gold);}
+.custom-cta{padding:12px 28px;border:1px solid var(--border-red);color:var(--red);
+  font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;
+  background:transparent;cursor:pointer;transition:all 0.3s;text-transform:uppercase;
+  text-decoration:none;display:inline-block;}
+.custom-cta:hover{background:var(--red);color:#fff;box-shadow:0 0 20px var(--red-glow);}
+.custom-card.gold-card .custom-cta{border-color:var(--border-gold);color:var(--gold);}
+.custom-card.gold-card .custom-cta:hover{background:var(--gold);color:#000;}
+
+/* ── MENTORSHIP (NOVA SEÇÃO) ── */
+#mentorship{background:var(--bg2);overflow:hidden;}
+.mentor-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+@media(max-width:900px){.mentor-inner{grid-template-columns:1fr;gap:48px;}}
+.mentor-visual{position:relative;}
+.mentor-screen{background:var(--bg3);border:1px solid var(--border-red);
+  padding:28px;font-family:'Share Tech Mono',monospace;font-size:12px;
+  position:relative;overflow:hidden;}
+.mentor-screen::before{content:'';position:absolute;top:0;left:0;right:0;height:28px;
+  background:rgba(200,16,46,0.08);border-bottom:1px solid var(--border-red);
+  display:flex;align-items:center;}
+.screen-bar{position:absolute;top:8px;left:14px;display:flex;gap:6px;}
+.sdot2{width:8px;height:8px;border-radius:50%;}
+.sdot2.r{background:#c8102e;}.sdot2.y{background:#b8952a;}.sdot2.g{background:#2a7a2a;}
+.screen-title{position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  font-size:9px;letter-spacing:3px;color:var(--text2);}
+.screen-content{margin-top:32px;color:var(--text2);line-height:2.2;font-size:11px;}
+.screen-content .line{display:block;opacity:0;animation:typeLine 0.5s ease forwards;}
+.screen-content .line.c1{color:var(--red);animation-delay:0.2s;}
+.screen-content .line.c2{color:#00ff88;animation-delay:0.6s;}
+.screen-content .line.c3{color:var(--text2);animation-delay:1s;}
+.screen-content .line.c4{color:#5ba3f5;animation-delay:1.4s;}
+.screen-content .line.c5{color:var(--text2);animation-delay:1.8s;}
+.screen-content .line.c6{color:#00ff88;animation-delay:2.2s;}
+.screen-content .line.c7{color:var(--text2);animation-delay:2.6s;}
+.screen-content .line.c8{color:var(--red);animation-delay:3s;}
+@keyframes typeLine{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:none;}}
+.screen-cursor{display:inline-block;width:8px;height:14px;background:var(--red);
+  animation:cur2 1s step-end infinite;vertical-align:middle;margin-left:4px;}
+@keyframes cur2{50%{opacity:0;}}
+.mentor-acorn{position:absolute;width:14px;height:14px;}
+.mentor-acorn.tl{top:-1px;left:-1px;border-top:2px solid var(--red);border-left:2px solid var(--red);}
+.mentor-acorn.tr{top:-1px;right:-1px;border-top:2px solid var(--red);border-right:2px solid var(--red);}
+.mentor-acorn.bl{bottom:-1px;left:-1px;border-bottom:2px solid var(--red);border-left:2px solid var(--red);}
+.mentor-acorn.br{bottom:-1px;right:-1px;border-bottom:2px solid var(--red);border-right:2px solid var(--red);}
+
+.mentor-text .slabel{margin-bottom:10px;}
+.mentor-text .stitle{margin-bottom:16px;font-size:clamp(28px,4vw,48px);}
+.mentor-text .ssub{margin-bottom:28px;}
+.mentor-benefits{list-style:none;margin-bottom:32px;}
+.mentor-benefits li{font-size:10px;letter-spacing:1px;color:var(--text2);
+  padding:12px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:14px;align-items:flex-start;line-height:1.8;}
+.mentor-benefits li i{color:var(--red);width:14px;flex-shrink:0;margin-top:1px;}
+.mentor-badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;}
+.mbadge{font-size:8px;letter-spacing:2px;padding:5px 14px;
+  border:1px solid var(--border-red);color:var(--red);background:rgba(200,16,46,0.04);}
+.mentor-price-box{background:var(--bg3);border:1px solid var(--border-gold);
+  padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;}
+.mentor-price-label{font-size:8px;letter-spacing:3px;color:var(--text2);}
+.mentor-price-val{font-family:'Orbitron',monospace;font-size:24px;font-weight:700;color:var(--gold);}
+.mentor-price-val small{font-size:12px;color:var(--text2);font-family:'Share Tech Mono',monospace;
+  text-decoration:line-through;display:block;margin-bottom:2px;}
+
+/* ── PRODUCTS ── */
+#products{}
+.ph{text-align:center;margin-bottom:64px;}
+.ph .ssub{margin:0 auto;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2px;}
+.pc{position:relative;background:var(--bg2);padding:32px 28px;
+  border:1px solid var(--border);transition:all 0.4s;cursor:pointer;overflow:hidden;}
+.pc::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--red2),transparent);opacity:0;transition:opacity 0.4s;}
+.pc:hover::before{opacity:1;}
+.pc:hover{border-color:var(--border-red);transform:translateY(-3px);
+  box-shadow:0 16px 50px rgba(200,16,46,0.07);}
+.pc.feat{border-color:rgba(200,16,46,0.28);}
+.feat-badge{position:absolute;top:0;right:0;background:var(--red);
+  font-size:7px;letter-spacing:2px;color:#fff;padding:5px 14px;}
+.picon{width:38px;height:38px;border:1px solid var(--border-red);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--red);font-size:14px;margin-bottom:18px;transition:box-shadow 0.3s;}
+.pc:hover .picon{box-shadow:0 0 18px rgba(200,16,46,0.15);}
+.ptag{font-size:8px;letter-spacing:3px;color:var(--red);margin-bottom:8px;display:block;}
+.pname{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;
+  color:var(--text);margin-bottom:8px;}
+.pdesc{font-size:9px;letter-spacing:1px;color:var(--text2);line-height:1.9;margin-bottom:20px;}
+.pfeats{list-style:none;margin-bottom:22px;}
+.pfeats li{font-size:9px;letter-spacing:1px;color:var(--text2);
+  padding:6px 0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;}
+.pfeats li::before{content:'';width:3px;height:3px;background:var(--red);border-radius:50%;flex-shrink:0;}
+.pfooter{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.pprice{font-family:'Orbitron',monospace;font-size:19px;font-weight:700;color:var(--text);}
+.pprice small{font-size:9px;color:var(--text2);display:block;text-decoration:line-through;opacity:0.5;}
+.pprice sub{font-size:10px;color:var(--text2);font-weight:400;font-family:'Share Tech Mono',monospace;}
+.pbtn{padding:9px 20px;background:transparent;border:1px solid var(--border-red);
+  color:var(--red);font-size:8px;letter-spacing:3px;cursor:pointer;
+  font-family:'Share Tech Mono',monospace;transition:all 0.3s;text-transform:uppercase;}
+.pbtn:hover{background:var(--red);color:#fff;box-shadow:0 0 16px var(--red-glow);}
+
+/* ── GUARANTEES ── */
+#guarantees{background:var(--bg3);}
+.gg-h{text-align:center;margin-bottom:56px;}
+.gg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px;}
+.gg-card{background:var(--bg2);border:1px solid var(--border);padding:28px 22px;
+  text-align:center;transition:all 0.3s;}
+.gg-card:hover{border-color:var(--border-red);transform:translateY(-2px);}
+.gg-icon{width:48px;height:48px;border:1px solid var(--border-red);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--red);font-size:16px;margin:0 auto 16px;}
+.gg-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;
+  color:var(--text);margin-bottom:8px;}
+.gg-desc{font-size:9px;letter-spacing:1px;color:var(--text2);line-height:2;}
+
+/* ── ABOUT ── */
+#about{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+@media(max-width:900px){#about{grid-template-columns:1fr;gap:40px;padding:60px 24px;}}
+.aframe{width:100%;aspect-ratio:3/4;border:1px solid var(--border-red);
+  position:relative;background:var(--bg2);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;}
+.aframe::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 40% 30%,rgba(200,16,46,0.1),transparent 60%);}
+.af-txt{font-family:'Orbitron',monospace;font-size:68px;font-weight:900;
+  color:rgba(200,16,46,0.1);letter-spacing:5px;position:relative;z-index:1;}
+.acorner{position:absolute;width:14px;height:14px;}
+.acorner.tl{top:-1px;left:-1px;border-top:2px solid var(--red);border-left:2px solid var(--red);}
+.acorner.tr{top:-1px;right:-1px;border-top:2px solid var(--red);border-right:2px solid var(--red);}
+.acorner.bl{bottom:-1px;left:-1px;border-bottom:2px solid var(--red);border-left:2px solid var(--red);}
+.acorner.br{bottom:-1px;right:-1px;border-bottom:2px solid var(--red);border-right:2px solid var(--red);}
+.atag{position:absolute;bottom:18px;left:18px;right:18px;
+  background:rgba(3,3,3,0.93);border:1px solid var(--border);
+  padding:14px 18px;backdrop-filter:blur(8px);}
+.atag-n{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+  color:var(--text);letter-spacing:4px;}
+.atag-r{font-size:8px;letter-spacing:3px;color:var(--red);margin-top:3px;}
+.atext .stitle{margin-bottom:18px;}
+.atext .ssub{margin-bottom:28px;}
+.alist{list-style:none;margin-bottom:28px;}
+.alist li{font-size:10px;letter-spacing:1px;color:var(--text2);
+  padding:12px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:14px;align-items:flex-start;line-height:1.8;}
+.alist li i{color:var(--red);width:14px;flex-shrink:0;margin-top:1px;}
+.askills{display:flex;flex-wrap:wrap;gap:6px;}
+.askill{font-size:8px;letter-spacing:2px;padding:5px 13px;
+  border:1px solid var(--border);color:var(--text2);cursor:default;transition:all 0.3s;}
+.askill:hover{border-color:var(--border-red);color:var(--red);}
+
+/* ── TESTIMONIALS ── */
+#testimonials{background:var(--bg2);text-align:center;}
+.th{margin-bottom:56px;}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px;text-align:left;}
+.tc{background:var(--bg);border:1px solid var(--border);padding:28px;transition:all 0.3s;}
+.tc:hover{border-color:var(--border-red);transform:translateY(-2px);}
+.tcq{font-size:48px;line-height:1;color:var(--red);opacity:0.2;
+  font-family:'Cormorant Garamond',serif;margin-bottom:12px;}
+.tct{font-size:10px;letter-spacing:1px;color:var(--text2);line-height:2.1;margin-bottom:20px;}
+.tcf{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--border);}
+.tca{width:32px;height:32px;border-radius:50%;background:var(--red2);
+  border:1px solid var(--border-red);display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--red);flex-shrink:0;}
+.tcn{font-size:10px;letter-spacing:2px;color:var(--text);}
+.tcr{font-size:8px;letter-spacing:2px;color:var(--text2);margin-top:2px;}
+.tcs{margin-left:auto;color:var(--gold);font-size:9px;}
+
+/* ── FAQ ── */
+#faq{background:var(--bg3);}
+.faq-h{text-align:center;margin-bottom:56px;}
+.faq-list{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:2px;}
+.faq-item{border:1px solid var(--border);background:var(--bg2);overflow:hidden;transition:border-color 0.3s;}
+.faq-item.open{border-color:var(--border-red);}
+.faq-q{padding:20px 26px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;gap:14px;transition:background 0.3s;}
+.faq-q:hover{background:rgba(200,16,46,0.03);}
+.faq-q-t{font-size:10px;letter-spacing:2px;color:var(--text);}
+.faq-ico{color:var(--red);font-size:10px;transition:transform 0.3s;flex-shrink:0;}
+.faq-item.open .faq-ico{transform:rotate(45deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height 0.4s ease;}
+.faq-a-in{padding:0 26px 20px;font-size:10px;letter-spacing:1px;color:var(--text2);line-height:2;}
+.faq-item.open .faq-a{max-height:200px;}
+
+/* ── CONTACT ── */
+#contact{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start;}
+@media(max-width:900px){#contact{grid-template-columns:1fr;gap:40px;padding:60px 24px;}}
+.ci .stitle{margin-bottom:16px;}
+.ci .ssub{margin-bottom:28px;}
+.cms{display:flex;flex-direction:column;gap:2px;margin-bottom:16px;}
+.cm{display:flex;align-items:center;gap:16px;padding:16px 20px;
+  border:1px solid var(--border);background:var(--bg2);
+  text-decoration:none;color:var(--text);transition:all 0.3s;}
+.cm:hover{border-color:var(--border-red);background:rgba(200,16,46,0.02);}
+.cmi{width:32px;height:32px;border:1px solid var(--border-red);
+  display:flex;align-items:center;justify-content:center;color:var(--red);flex-shrink:0;}
+.cmt{flex:1;}
+.cml{font-size:8px;letter-spacing:3px;color:var(--text2);margin-bottom:3px;}
+.cmv{font-size:10px;letter-spacing:2px;color:var(--text);}
+.cma{color:var(--text2);font-size:10px;transition:all 0.3s;}
+.cm:hover .cma{transform:translateX(4px);color:var(--red);}
+.cf{display:flex;flex-direction:column;gap:2px;}
+.fg{display:flex;flex-direction:column;gap:7px;margin-bottom:2px;}
+.fl{font-size:8px;letter-spacing:3px;color:var(--text2);}
+.fi,.ft,.fsel{background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;
+  padding:13px 16px;outline:none;transition:border-color 0.3s;resize:none;width:100%;
+  appearance:none;}
+.fi:focus,.ft:focus,.fsel:focus{border-color:var(--border-red);}
+.ft{height:110px;}
+.fsub{padding:15px;background:var(--red);color:#fff;
+  font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;
+  border:none;cursor:pointer;transition:all 0.3s;width:100%;margin-top:4px;}
+.fsub:hover{box-shadow:0 0 28px var(--red-glow);background:#a50d25;}
+
+/* ── FOOTER ── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:56px 64px 36px;position:relative;z-index:2;}
+.ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+@media(max-width:900px){.ft-top{grid-template-columns:1fr 1fr;gap:28px;}}
+@media(max-width:600px){.ft-top{grid-template-columns:1fr;}}
+.ft-logo{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;
+  letter-spacing:6px;color:var(--text);margin-bottom:14px;}
+.ft-logo em{color:var(--red);font-style:normal;}
+.ft-desc{font-size:9px;letter-spacing:1px;color:var(--text2);line-height:2;max-width:240px;margin-bottom:18px;}
+.ft-socs{display:flex;gap:9px;}
+.fsoc{width:32px;height:32px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--text2);
+  text-decoration:none;font-size:11px;transition:all 0.3s;}
+.fsoc:hover{border-color:var(--border-red);color:var(--red);}
+.ft-col-t{font-size:8px;letter-spacing:4px;color:var(--red);margin-bottom:18px;text-transform:uppercase;}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.ft-col ul a{font-size:9px;letter-spacing:2px;color:var(--text2);text-decoration:none;transition:color 0.3s;}
+.ft-col ul a:hover{color:var(--text);}
+.ft-bottom{border-top:1px solid var(--border);padding-top:22px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.ft-copy{font-size:8px;letter-spacing:3px;color:var(--text3);}
+
+/* BACK TO TOP */
+#btt{position:fixed;bottom:26px;right:26px;z-index:9000;
+  width:38px;height:38px;border:1px solid var(--border-red);background:rgba(3,3,3,0.9);
+  color:var(--red);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:11px;transition:all 0.3s;
+  opacity:0;transform:translateY(20px);pointer-events:none;}
+#btt.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+#btt:hover{background:var(--red);color:#fff;box-shadow:0 0 18px var(--red-glow);}
+
+/* MODAL */
+#modal{position:fixed;inset:0;z-index:9000;display:none;align-items:center;
+  justify-content:center;background:rgba(0,0,0,0.92);backdrop-filter:blur(12px);padding:24px;}
+#modal.open{display:flex;}
+.mbox{background:var(--bg);border:1px solid var(--border-red);max-width:440px;width:100%;
+  padding:36px;position:relative;animation:min 0.3s ease;}
+@keyframes min{from{opacity:0;transform:scale(0.94);}to{opacity:1;transform:scale(1);}}
+.mclose{position:absolute;top:14px;right:14px;background:none;border:none;
+  color:var(--text2);font-size:13px;cursor:pointer;transition:color 0.3s;}
+.mclose:hover{color:var(--red);}
+.mtag{font-size:8px;letter-spacing:4px;color:var(--red);margin-bottom:8px;}
+.mtitle{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;
+  color:var(--text);margin-bottom:10px;}
+.mdesc{font-size:9px;letter-spacing:1px;color:var(--text2);line-height:2;margin-bottom:18px;}
+.mprice{font-family:'Orbitron',monospace;font-size:22px;font-weight:700;
+  color:var(--text);margin-bottom:20px;}
+.mprice em{color:var(--red);font-style:normal;}
+.mbtn{width:100%;padding:15px;background:var(--red);color:#fff;
+  font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;
+  border:none;cursor:pointer;transition:all 0.3s;margin-bottom:8px;}
+.mbtn:hover{box-shadow:0 0 28px var(--red-glow);}
+.mhint{font-size:8px;letter-spacing:2px;color:var(--text3);text-align:center;}
+
+/* TOAST */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);
+  z-index:99999;background:var(--bg2);border:1px solid var(--border-red);
+  padding:12px 24px;font-size:9px;letter-spacing:2px;color:var(--text);
+  opacity:0;transition:all 0.4s;pointer-events:none;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
 
 /* RIPPLE */
-.ripple{position:absolute;border-radius:50%;background:rgba(255,0,0,0.25);
-  transform:scale(0);animation:rippleAnim 0.6s ease-out forwards;pointer-events:none;}
-@keyframes rippleAnim{to{transform:scale(4);opacity:0;}}
-
-.card-foot{margin-top:14px;font-size:9px;letter-spacing:3px;
-  color:rgba(255,0,0,0.15);font-family:'Share Tech Mono',monospace;}
-
-/* MOBILE */
-@media(max-width:600px){
-  .main{align-items:flex-start;padding:16px 12px 30px;}
-  .card{width:100%;padding:24px 18px 18px;}
-  .name{font-size:20px;letter-spacing:6px;}
-  .name:hover{letter-spacing:6px;}
-  .bio{font-size:10px;}
-  .links a{font-size:11px;padding:12px 13px;}
-  .avatar-wrap{width:110px;height:110px;}
-  .avatar{width:110px;height:110px;}
-  .ring1{inset:-6px;}.ring2{inset:-12px;}
-  .clock{font-size:10px;}
-}
+.ripple{position:absolute;border-radius:50%;background:rgba(200,16,46,0.18);
+  transform:scale(0);animation:rip 0.6s ease-out forwards;pointer-events:none;}
+@keyframes rip{to{transform:scale(4);opacity:0;}}
 </style>
 </head>
 <body>
 
-<canvas id="matrix"></canvas>
-<canvas id="particles"></canvas>
-<div class="vignette"></div>
-<div class="scanlines"></div>
-<div class="cursor" id="cursor"></div>
-<div class="cursor-ring" id="cursorRing"></div>
-<div id="glitchOverlay"></div>
-<div id="hackOverlay"></div>
-<div id="hackMsg">// GHOST MODE //</div>
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">GH<em>0</em>ST</div>
+  <div class="loader-bar-w"><div class="loader-bar"></div></div>
+  <div class="loader-sub">INICIALIZANDO SISTEMA...</div>
+</div>
 
-<!-- MUSIC TOGGLE -->
-<div id="musicBtn" title="Música">
-  <i class="fas fa-volume-mute" id="musicIcon"></i>
-  <div class="music-waves">
-    <div class="mw"></div><div class="mw"></div><div class="mw"></div><div class="mw"></div>
+<div id="progress"></div>
+<canvas id="bgc"></canvas>
+<div id="floatIcons"></div>
+<div class="cur-dot" id="curDot"></div>
+<div class="cur-ring" id="curRing"></div>
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <div class="mtag" id="mTag"></div>
+    <div class="mtitle" id="mTitle"></div>
+    <div class="mdesc" id="mDesc"></div>
+    <div class="mprice" id="mPrice"></div>
+    <button class="mbtn" onclick="handleBuy()">ADQUIRIR AGORA</button>
+    <div class="mhint">// VOCÊ SERÁ REDIRECIONADO AO DISCORD</div>
   </div>
 </div>
 
-<!-- INTRO -->
-<div id="intro">
-  <div class="boot-header">// GHOST_OS v2.0 · BOOT SEQUENCE</div>
-  <div class="boot-lines" id="bootLines"></div>
-  <div class="boot-prompt" id="bootPrompt">
-    <span>CLICK TO ENTER</span>
-    <div class="boot-caret"></div>
-  </div>
+<div id="toast"></div>
+
+<!-- BANNER -->
+<div id="dbanner">
+  <span>🔥 OFERTA LIMITADA —</span>
+  <span id="dTimer">23:59:59</span>
+  <span>— GARANTA SEU DESCONTO PELO DISCORD</span>
+  <button class="dbclose" onclick="this.parentElement.style.display='none'"><i class="fas fa-times"></i></button>
 </div>
 
-<!-- MAIN -->
-<div class="main" id="main">
-  <div class="card" id="card">
-    <div class="grain"></div>
-    <div class="card-sweep"></div>
-    <div class="card-glow"></div>
-    <div class="c tl"></div><div class="c tr"></div>
-    <div class="c bl"></div><div class="c br"></div>
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">GH<em>0</em>ST</a>
+  <ul class="nav-links">
+    <li><a href="#custom">Personalizados</a></li>
+    <li><a href="#mentorship">Seja Dev</a></li>
+    <li><a href="#products">Produtos</a></li>
+    <li><a href="#about">Sobre</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contato</a></li>
+  </ul>
+  <a href="https://discord.com/users/1142470344515530752" target="_blank" class="nav-cta" style="display:none;" id="navDesktopCta">Discord</a>
+  <div class="nav-ham" id="navHam" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
 
-    <div class="avatar-wrap">
-      <div class="ring2"></div><div class="ring1"></div>
-      <div class="avatar">
-        <img id="avatar" alt="">
-        <div class="avatar-scan"></div>
-        <div class="avatar-shield" oncontextmenu="return false" ondragstart="return false" onselectstart="return false"></div>
+<!-- MOBILE MENU OVERLAY -->
+<div class="mob-overlay" id="mobOverlay" onclick="toggleMenu()"></div>
+
+<!-- MOBILE DRAWER -->
+<div id="mobileMenu">
+  <ul>
+    <li><a href="#custom" onclick="toggleMenu()">Personalizados</a></li>
+    <li><a href="#mentorship" onclick="toggleMenu()">Seja Dev</a></li>
+    <li><a href="#products" onclick="toggleMenu()">Produtos</a></li>
+    <li><a href="#about" onclick="toggleMenu()">Sobre</a></li>
+    <li><a href="#testimonials" onclick="toggleMenu()">Reviews</a></li>
+    <li><a href="#faq" onclick="toggleMenu()">FAQ</a></li>
+    <li><a href="#contact" onclick="toggleMenu()">Contato</a></li>
+  </ul>
+  <a href="https://discord.com/users/1142470344515530752" target="_blank" class="mob-cta">DISCORD</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hbadge"><div class="bdot"></div>GHOST STORE — PRODUTOS DIGITAIS PREMIUM</div>
+    <h1 class="hero-title">Soluções <em>exclusivas</em><br>para <strong>desenvolvedores</strong></h1>
+    <p class="hero-sub">Bots, sites e scripts de alto nível — ou aprenda a desenvolvê-los você mesmo e comece a lucrar.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-p">VER PRODUTOS</a>
+      <a href="#mentorship" class="btn-gold">SEJA UM DEV</a>
+      <a href="#contact" class="btn-s">FALAR COMIGO</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-n" data-target="200">0<sup>+</sup></span><span class="stat-l">Clientes</span></div>
+      <div class="stat"><span class="stat-n" data-target="150">0<sup>+</sup></span><span class="stat-l">Projetos</span></div>
+      <div class="stat"><span class="stat-n" data-target="99">0<sup>%</sup></span><span class="stat-l">Satisfação</span></div>
+      <div class="stat"><span class="stat-n" data-target="24">0<sup>h</sup></span><span class="stat-l">Suporte</span></div>
+      <div class="stat"><span class="stat-n" style="color:var(--gold);text-shadow:0 0 20px rgba(184,149,42,0.4);">R$27<sup style="color:var(--gold)">k+</sup></span><span class="stat-l" style="color:var(--gold);opacity:0.8;">Faturado Online</span></div>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div><span class="scroll-txt">SCROLL</span></div>
+</section>
+
+<div class="sdiv"></div>
+
+<!-- 27K BANNER -->
+<section style="padding:48px 64px;background:var(--bg2);position:relative;z-index:2;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(184,149,42,0.06) 0%,transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-gold),transparent);"></div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-gold),transparent);"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;position:relative;z-index:1;">
+    <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+      <div style="font-family:'Orbitron',monospace;font-size:48px;font-weight:900;
+        color:var(--gold);text-shadow:0 0 40px rgba(184,149,42,0.5);line-height:1;">
+        R$27.000<span style="font-size:24px;opacity:0.7;">+</span>
+      </div>
+      <div>
+        <div style="font-size:9px;letter-spacing:5px;color:var(--gold);margin-bottom:8px;text-transform:uppercase;">
+          // FATURADOS DIRETAMENTE NA INTERNET
+        </div>
+        <div style="font-size:11px;letter-spacing:2px;color:var(--text2);line-height:1.9;max-width:520px;">
+          Desenvolvendo bots, sites e scripts — 100% online, sem sair de casa.<br>
+          <span style="color:var(--text);opacity:0.8;">Você pode fazer o mesmo. A mentoria existe pra isso.</span>
+        </div>
+      </div>
+    </div>
+    <a href="#mentorship" class="btn-gold" style="flex-shrink:0;">QUERO APRENDER</a>
+  </div>
+</section>
+
+<style>
+@media(max-width:768px){
+  #hero+div+section{padding:32px 20px!important;}
+  #hero+div+section [style*="font-size:48px"]{font-size:32px!important;}
+  #hero+div+section>div{flex-direction:column!important;text-align:center;}
+}
+</style>
+
+<div class="sdiv"></div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="how-h">
+    <span class="slabel rev">// PROCESSO</span>
+    <h2 class="stitle rev d1">Como <em>funciona</em></h2>
+    <p class="ssub rev d2">Do primeiro contato à entrega em 4 passos simples.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-step rev"><div class="how-n">01</div><div class="how-icon"><i class="fab fa-discord"></i></div><div class="how-title">Entre em Contato</div><p class="how-desc">Manda mensagem no Discord com o que você precisa.</p></div>
+    <div class="how-step rev d1"><div class="how-n">02</div><div class="how-icon"><i class="fas fa-clipboard-list"></i></div><div class="how-title">Briefing</div><p class="how-desc">Conversamos sobre detalhes, funcionalidades e prazo.</p></div>
+    <div class="how-step rev d2"><div class="how-n">03</div><div class="how-icon"><i class="fas fa-code"></i></div><div class="how-title">Desenvolvimento</div><p class="how-desc">Desenvolvemos com qualidade e te mantemos atualizado.</p></div>
+    <div class="how-step rev d3"><div class="how-n">04</div><div class="how-icon"><i class="fas fa-rocket"></i></div><div class="how-title">Entrega & Suporte</div><p class="how-desc">Entregue com suporte completo e revisões inclusas.</p></div>
+  </div>
+</section>
+
+<div class="sdiv"></div>
+
+<!-- CUSTOM SERVICES -->
+<section id="custom">
+  <div class="rev">
+    <span class="slabel">// PERSONALIZADOS</span>
+    <h2 class="stitle">Feito <em>do seu jeito</em></h2>
+    <p class="ssub">Bots e sites 100% personalizados conforme a sua visão. Você decide cada detalhe — nós executamos com perfeição.</p>
+  </div>
+  <div class="custom-wrap">
+
+    <div class="custom-card rev d1" onclick="openModal('BOT PERSONALIZADO','Bot Discord 100% Personalizado','Desenvolvemos o bot exatamente como você imagina. Sistemas exclusivos, identidade visual própria, funcionalidades únicas — seu bot, sua marca.','SOB CONSULTA')">
+      <span class="custom-icon-big"><i class="fab fa-discord"></i></span>
+      <span class="custom-tag">// BOT PERSONALIZADO</span>
+      <div class="custom-title">Bot Discord<br>da Sua Escolha</div>
+      <p class="custom-desc">Você descreve, nós desenvolvemos. Desde bots simples de boas-vindas até sistemas complexos de economia, ranking, lojas, sorteios, integração com APIs externas e muito mais — tudo com o design e nome que você quiser.</p>
+      <ul class="custom-list">
+        <li>Qualquer funcionalidade</li>
+        <li>Design & nome exclusivo</li>
+        <li>Sistemas de economia</li>
+        <li>Integração com APIs</li>
+        <li>Painel web incluso</li>
+        <li>Suporte vitalício</li>
+      </ul>
+      <a href="https://discord.com/users/1142470344515530752" target="_blank" class="custom-cta">SOLICITAR ORÇAMENTO</a>
+    </div>
+
+    <div class="custom-card gold-card rev d2" onclick="openModal('SITE PERSONALIZADO','Site da Sua Escolha','Do design ao deploy — desenvolvemos o site exatamente como você imagina. Landing pages, lojas, portfólios, painéis e qualquer tipo de sistema web.','SOB CONSULTA')">
+      <span class="custom-icon-big"><i class="fas fa-globe"></i></span>
+      <span class="custom-tag">// SITE PERSONALIZADO</span>
+      <div class="custom-title">Site Web<br>da Sua Escolha</div>
+      <p class="custom-desc">Seu site do jeito que você sempre quis. Landing pages, lojas virtuais, portfólios, painéis administrativos, sistemas completos — desenvolvidos com código limpo e design profissional exclusivo para você.</p>
+      <ul class="custom-list">
+        <li>Design 100% exclusivo</li>
+        <li>Responsivo & rápido</li>
+        <li>Loja / portfólio / painel</li>
+        <li>SEO otimizado</li>
+        <li>Deploy incluso</li>
+        <li>30 dias de suporte</li>
+      </ul>
+      <a href="https://discord.com/users/1142470344515530752" target="_blank" class="custom-cta">SOLICITAR ORÇAMENTO</a>
+    </div>
+
+  </div>
+</section>
+
+<div class="sdiv"></div>
+
+<!-- MENTORSHIP -->
+<section id="mentorship">
+  <div class="mentor-inner">
+    <div class="mentor-visual rev">
+      <div class="mentor-screen">
+        <div class="mentor-acorn tl"></div><div class="mentor-acorn tr"></div>
+        <div class="mentor-acorn bl"></div><div class="mentor-acorn br"></div>
+        <div class="screen-bar"><div class="sdot2 r"></div><div class="sdot2 y"></div><div class="sdot2 g"></div></div>
+        <div class="screen-title">GHOST_MENTOR.exe</div>
+        <div class="screen-content">
+          <span class="line c1">$ ghost --iniciar-mentoria</span>
+          <span class="line c2">✓ Ambiente configurado</span>
+          <span class="line c3">→ Módulo 01: HTML & CSS</span>
+          <span class="line c4">→ Módulo 02: JavaScript</span>
+          <span class="line c3">→ Módulo 03: Node.js & APIs</span>
+          <span class="line c4">→ Módulo 04: Discord.js</span>
+          <span class="line c3">→ Módulo 05: Deploy & Automação</span>
+          <span class="line c2">✓ Você está pronto para lucrar<span class="screen-cursor"></span></span>
+        </div>
       </div>
     </div>
 
-    <div class="status-row">
-      <div class="sdot"></div>
-      <span>ONLINE · SECURE</span>
+    <div class="mentor-text">
+      <span class="slabel rev">// MENTORIA FULL STACK</span>
+      <h2 class="stitle gold rev d1">Torne-se o próximo<br><em>desenvolvedor</em></h2>
+      <p class="ssub rev d2">Queremos que você seja o novo desenvolvedor. Aprenda a criar bots, sites e scripts do zero — e comece a <strong style="color:var(--gold)">lucrar com isso</strong> ou use para uso pessoal. Com tudo automatizado e do jeito certo.</p>
+
+      <ul class="mentor-benefits rev d3">
+        <li><i class="fas fa-graduation-cap"></i>Aprenda do zero ao avançado com suporte personalizado no Discord</li>
+        <li><i class="fas fa-robot"></i>Crie bots Discord completos e venda por R$ 80-500+ cada</li>
+        <li><i class="fas fa-globe"></i>Desenvolva sites profissionais e cobre por projeto ou mensalidade</li>
+        <li><i class="fas fa-gamepad"></i>Scripts FiveM — um dos mercados mais lucrativos do Brasil</li>
+        <li><i class="fas fa-bolt"></i>Tudo automatizado — deploy, atualizações, entregas ao cliente</li>
+        <li><i class="fas fa-dollar-sign"></i>Comece a lucrar em semanas, não em anos</li>
+      </ul>
+
+      <div class="mentor-badge-row rev d4">
+        <span class="mbadge">HTML & CSS</span>
+        <span class="mbadge">JavaScript</span>
+        <span class="mbadge">Node.js</span>
+        <span class="mbadge">Discord.js</span>
+        <span class="mbadge">FiveM / Lua</span>
+        <span class="mbadge">Deploy</span>
+      </div>
+
+      <div class="mentor-price-box rev d5">
+        <div>
+          <div class="mentor-price-label">MENTORIA COMPLETA</div>
+          <div class="mentor-price-val"><small>R$ 499</small>R$ 199</div>
+        </div>
+        <a href="https://discord.com/users/1142470344515530752" target="_blank" class="btn-gold">QUERO APRENDER</a>
+      </div>
     </div>
-
-    <div class="clock" id="clock">00:00:00</div>
-    <div class="uptime" id="uptime">SYS_UPTIME :: 00:00:00</div>
-    <div class="visitors"><i class="fas fa-eye"></i><span id="visitCount">0</span>&nbsp;VISITAS HOJE</div>
-
-    <div class="name" id="nameEl"><span id="nameText"></span><span class="name-caret" id="nameCaret"></span></div>
-    <div class="hack-hint">[ SEGREDO: TENTE DIGITAR ALGO ]</div>
-    <div class="divider"></div>
-
-    <div class="bio">
-      <span class="bio-line" id="b1">Full Stack Developer</span>
-      <span class="bio-line" id="b2">Discord Developer</span>
-      <span class="bio-line" id="b3">FiveM Developer</span>
-    </div>
-
-    <div class="skills">
-      <span class="skill" id="sk0">JavaScript</span>
-      <span class="skill" id="sk1">Lua</span>
-      <span class="skill" id="sk2">Python</span>
-      <span class="skill" id="sk3">Node.js</span>
-      <span class="skill" id="sk4">FiveM</span>
-      <span class="skill" id="sk5">Discord.js</span>
-    </div>
-
-    <div class="visualizer" id="visualizer"></div>
-
-    <div class="links">
-      <a href="https://www.instagram.com/m.g.l_91/" target="_blank" id="l1">
-        <div class="ll"><i class="fab fa-instagram"></i>Instagram</div>
-        <span class="la">&#x276F;</span>
-      </a>
-      <a href="https://discord.com/users/1142470344515530752" target="_blank" id="l2">
-        <div class="ll"><i class="fab fa-discord"></i>Discord</div>
-        <span class="la">&#x276F;</span>
-      </a>
-      <a href="https://fivem.net/" target="_blank" id="l3">
-        <div class="ll"><i class="fas fa-gamepad"></i>FiveM</div>
-        <span class="la">&#x276F;</span>
-      </a>
-    </div>
-
-    <div class="card-foot">SYS_ID :: GH05T · ALL RIGHTS RESERVED</div>
   </div>
-</div>
+</section>
 
-<audio id="music" loop><source src="/music.mp3" type="audio/mpeg"></audio>
+<div class="sdiv"></div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="ph rev">
+    <span class="slabel">// CATÁLOGO</span>
+    <h2 class="stitle">Produtos <em>prontos</em></h2>
+    <p class="ssub">Prefere comprar pronto? Escolha abaixo com suporte dedicado incluso.</p>
+  </div>
+  <div class="pgrid">
+    <div class="pc rev" onclick="openModal('BOT DISCORD','Bot Discord Premium','Sistema completo com moderação, economia, músicas, tickets e mais. Totalmente customizável.','R$ 89')">
+      <div class="picon"><i class="fab fa-discord"></i></div><span class="ptag">// BOT DISCORD</span>
+      <div class="pname">Bot Discord Premium</div><p class="pdesc">Sistema completo para seu servidor.</p>
+      <ul class="pfeats"><li>Moderação avançada</li><li>Economia & XP</li><li>Tickets automático</li><li>Música HD</li></ul>
+      <div class="pfooter"><div class="pprice"><small>R$ 149</small>R$ 89</div><button class="pbtn">ADQUIRIR</button></div>
+    </div>
+    <div class="pc feat rev d1" onclick="openModal('SCRIPT FIVEM','Script FiveM Exclusivo','Scripts otimizados para FiveM. Código limpo, sem bugs, suporte vitalício. ESX & QBCore.','R$ 149')">
+      <div class="feat-badge">DESTAQUE</div>
+      <div class="picon"><i class="fas fa-gamepad"></i></div><span class="ptag">// SCRIPT FIVEM</span>
+      <div class="pname">Script FiveM Exclusivo</div><p class="pdesc">Scripts premium para os maiores servidores.</p>
+      <ul class="pfeats"><li>ESX & QBCore</li><li>Código limpo</li><li>Suporte vitalício</li><li>Updates automáticos</li></ul>
+      <div class="pfooter"><div class="pprice"><small>R$ 249</small>R$ 149</div><button class="pbtn">ADQUIRIR</button></div>
+    </div>
+    <div class="pc rev d2" onclick="openModal('FULL STACK','Site Full Stack','Do design ao deploy. Node.js, React, banco de dados e hospedagem inclusa.','R$ 299')">
+      <div class="picon"><i class="fas fa-code"></i></div><span class="ptag">// FULL STACK</span>
+      <div class="pname">Site Full Stack</div><p class="pdesc">Do design ao deploy com código limpo.</p>
+      <ul class="pfeats"><li>Design exclusivo</li><li>Node.js + React</li><li>Deploy incluso</li><li>30 dias suporte</li></ul>
+      <div class="pfooter"><div class="pprice">R$ 299<sub>/proj</sub></div><button class="pbtn">ADQUIRIR</button></div>
+    </div>
+    <div class="pc rev d1" onclick="openModal('PAINEL WEB','Painel de Administração','Dashboard completo para gerenciar servidor, loja, usuários e métricas em tempo real.','R$ 199')">
+      <div class="picon"><i class="fas fa-chart-line"></i></div><span class="ptag">// PAINEL WEB</span>
+      <div class="pname">Painel de Administração</div><p class="pdesc">Dashboard moderno tudo em um lugar.</p>
+      <ul class="pfeats"><li>Gerenciar usuários</li><li>Métricas real time</li><li>Permissões</li><li>Dark responsivo</li></ul>
+      <div class="pfooter"><div class="pprice">R$ 199</div><button class="pbtn">ADQUIRIR</button></div>
+    </div>
+    <div class="pc rev d2" onclick="openModal('AUTOMAÇÃO','Automação & Bots','Scripts para Instagram, WhatsApp e mais. Integração com APIs e agendamento automático.','R$ 129')">
+      <div class="picon"><i class="fas fa-robot"></i></div><span class="ptag">// AUTOMAÇÃO</span>
+      <div class="pname">Automação & Bots</div><p class="pdesc">Automatize e ganhe tempo para o que importa.</p>
+      <ul class="pfeats"><li>Instagram & WhatsApp</li><li>Scraping & dados</li><li>Integração APIs</li><li>Agendamento</li></ul>
+      <div class="pfooter"><div class="pprice">R$ 129</div><button class="pbtn">ADQUIRIR</button></div>
+    </div>
+    <div class="pc rev d3" onclick="openModal('MENTORIA','Mentoria Full Stack Dev','Aprenda do zero ao avançado. Bots, sites, scripts. Comece a lucrar em semanas.','R$ 199')">
+      <div class="picon"><i class="fas fa-graduation-cap"></i></div><span class="ptag">// MENTORIA</span>
+      <div class="pname">Mentoria Full Stack</div><p class="pdesc">Torne-se dev e comece a lucrar.</p>
+      <ul class="pfeats"><li>Do zero ao avançado</li><li>Discord.js + Node</li><li>FiveM & Lua</li><li>Suporte no Discord</li></ul>
+      <div class="pfooter"><div class="pprice"><small>R$ 499</small>R$ 199</div><button class="pbtn">ADQUIRIR</button></div>
+    </div>
+  </div>
+</section>
+
+<div class="sdiv"></div>
+
+<!-- GUARANTEES -->
+<section id="guarantees">
+  <div class="gg-h">
+    <span class="slabel rev">// GARANTIAS</span>
+    <h2 class="stitle rev d1">Por que <em>confiar</em> em nós</h2>
+  </div>
+  <div class="gg-grid">
+    <div class="gg-card rev"><div class="gg-icon"><i class="fas fa-shield-alt"></i></div><div class="gg-title">100% Seguro</div><p class="gg-desc">Pagamentos e entregas com segurança total e garantia de satisfação.</p></div>
+    <div class="gg-card rev d1"><div class="gg-icon"><i class="fas fa-bolt"></i></div><div class="gg-title">Entrega Rápida</div><p class="gg-desc">Projetos entregues no prazo combinado. Sem enrolação.</p></div>
+    <div class="gg-card rev d2"><div class="gg-icon"><i class="fas fa-headset"></i></div><div class="gg-title">Suporte 24h</div><p class="gg-desc">Disponível no Discord para dúvidas e suporte técnico a qualquer hora.</p></div>
+    <div class="gg-card rev d3"><div class="gg-icon"><i class="fas fa-redo"></i></div><div class="gg-title">Revisões Grátis</div><p class="gg-desc">Revisões incluídas até você ficar 100% satisfeito.</p></div>
+    <div class="gg-card rev d4"><div class="gg-icon"><i class="fas fa-lock"></i></div><div class="gg-title">Código Exclusivo</div><p class="gg-desc">Cada projeto desenvolvido do zero. Sem reaproveitamento.</p></div>
+    <div class="gg-card rev d5"><div class="gg-icon"><i class="fas fa-star"></i></div><div class="gg-title">Qualidade Premium</div><p class="gg-desc">200+ clientes satisfeitos com nota máxima em todos os projetos.</p></div>
+  </div>
+</section>
+
+<div class="sdiv"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="rev">
+    <div class="aframe">
+      <div class="af-txt">GH</div>
+      <div class="acorner tl"></div><div class="acorner tr"></div>
+      <div class="acorner bl"></div><div class="acorner br"></div>
+      <div class="atag"><div class="atag-n">GHOST</div><div class="atag-r">// FULL STACK DEVELOPER & MENTOR</div></div>
+    </div>
+  </div>
+  <div class="atext">
+    <span class="slabel rev">// SOBRE MIM</span>
+    <h2 class="stitle rev d1">Desenvolvedor & <em>mentor</em><br>apaixonado pelo que faz</h2>
+    <p class="ssub rev d2">Anos de experiência criando soluções digitais e ensinando desenvolvedores a entrar no mercado. Do primeiro código ao primeiro cliente.</p>
+    <ul class="alist rev d3">
+      <li><i class="fab fa-discord"></i>Mais de 100 bots e sistemas Discord entregues com qualidade máxima</li>
+      <li><i class="fas fa-gamepad"></i>Scripts FiveM para os maiores servidores de roleplay do Brasil</li>
+      <li><i class="fas fa-graduation-cap"></i>Mentoria de desenvolvimento para iniciantes que querem lucrar</li>
+      <li><i class="fas fa-headset"></i>Suporte dedicado e acompanhamento em todos os projetos</li>
+    </ul>
+    <!-- 27K HIGHLIGHT -->
+    <div class="rev d3" style="border:1px solid var(--border-gold);background:rgba(184,149,42,0.04);
+      padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+      <div style="font-family:'Orbitron',monospace;font-size:36px;font-weight:900;
+        color:var(--gold);text-shadow:0 0 30px rgba(184,149,42,0.4);line-height:1;flex-shrink:0;">
+        R$27k<span style="font-size:18px;color:rgba(184,149,42,0.7);">+</span>
+      </div>
+      <div>
+        <div style="font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:4px;">FATURAMENTO ONLINE</div>
+        <div style="font-size:9px;letter-spacing:1px;color:var(--text2);line-height:1.8;">
+          Mais de R$ 27.000 gerados diretamente na internet desenvolvendo bots, sites e scripts. Você também pode chegar lá.
+        </div>
+      </div>
+    </div>
+    <div class="askills rev d4">
+      <span class="askill">JavaScript</span><span class="askill">Node.js</span>
+      <span class="askill">Lua</span><span class="askill">Python</span>
+      <span class="askill">React</span><span class="askill">Discord.js</span>
+      <span class="askill">FiveM</span><span class="askill">MySQL</span>
+    </div>
+  </div>
+</section>
+
+<div class="sdiv"></div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="th">
+    <span class="slabel rev">// DEPOIMENTOS</span>
+    <h2 class="stitle rev d1">O que dizem <em>os clientes</em></h2>
+  </div>
+  <div class="tgrid">
+    <div class="tc rev"><div class="tcq">"</div><p class="tct">Bot completo, funcionando perfeitamente desde o primeiro dia. Suporte rápido e atencioso. Melhor investimento do servidor.</p><div class="tcf"><div class="tca"><i class="fab fa-discord"></i></div><div><div class="tcn">Rafael M.</div><div class="tcr">Dono de servidor</div></div><div class="tcs">★★★★★</div></div></div>
+    <div class="tc rev d1"><div class="tcq">"</div><p class="tct">Script de economia no FiveM ficou incrível. Zero bugs, código limpo e entrega antes do prazo. Já comprei mais 3 scripts.</p><div class="tcf"><div class="tca"><i class="fas fa-gamepad"></i></div><div><div class="tcn">Lucas S.</div><div class="tcr">Owner servidor FiveM</div></div><div class="tcs">★★★★★</div></div></div>
+    <div class="tc rev d2"><div class="tcq">"</div><p class="tct">Site feito em tempo recorde com design incrível. Ghost é extremamente profissional — recomendo sem hesitar.</p><div class="tcf"><div class="tca"><i class="fas fa-globe"></i></div><div><div class="tcn">Ana C.</div><div class="tcr">Empreendedora</div></div><div class="tcs">★★★★★</div></div></div>
+    <div class="tc rev d1"><div class="tcq">"</div><p class="tct">A mentoria mudou minha vida. Em 3 semanas já tinha feito meu primeiro bot e vendido por R$ 120. Recomendo demais.</p><div class="tcf"><div class="tca"><i class="fas fa-graduation-cap"></i></div><div><div class="tcn">Thiago R.</div><div class="tcr">Ex-aluno da mentoria</div></div><div class="tcs">★★★★★</div></div></div>
+    <div class="tc rev d2"><div class="tcq">"</div><p class="tct">Aprendi do zero. Hoje vendo scripts FiveM e ganho mais de R$ 800/mês. Sem o Ghost não teria chegado lá tão rápido.</p><div class="tcf"><div class="tca"><i class="fas fa-code"></i></div><div><div class="tcn">Marina L.</div><div class="tcr">Dev freelancer</div></div><div class="tcs">★★★★★</div></div></div>
+    <div class="tc rev d3"><div class="tcq">"</div><p class="tct">Bot personalizado exatamente do jeito que eu queria. Comunicação perfeita durante todo o projeto. Nota 10 sempre.</p><div class="tcf"><div class="tca"><i class="fab fa-discord"></i></div><div><div class="tcn">Pedro H.</div><div class="tcr">Owner 8k membros</div></div><div class="tcs">★★★★★</div></div></div>
+  </div>
+</section>
+
+<div class="sdiv"></div>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-h">
+    <span class="slabel rev">// DÚVIDAS</span>
+    <h2 class="stitle rev d1">Perguntas <em>frequentes</em></h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item rev"><div class="faq-q" onclick="tFaq(this)"><span class="faq-q-t">Como funciona o bot/site personalizado?</span><i class="fas fa-plus faq-ico"></i></div><div class="faq-a"><div class="faq-a-in">Você descreve exatamente o que quer — design, funcionalidades, nome — e nós desenvolvemos do zero. Não existe limitação: se você imaginou, desenvolvemos.</div></div></div>
+    <div class="faq-item rev d1"><div class="faq-q" onclick="tFaq(this)"><span class="faq-q-t">A mentoria é para iniciantes?</span><i class="fas fa-plus faq-ico"></i></div><div class="faq-a"><div class="faq-a-in">Sim! Começamos do zero absoluto — sem experiência necessária. Em semanas você já consegue criar bots e sites básicos, e em meses você estará pronto para vender seus serviços.</div></div></div>
+    <div class="faq-item rev d2"><div class="faq-q" onclick="tFaq(this)"><span class="faq-q-t">Quanto tempo leva para aprender e lucrar?</span><i class="fas fa-plus faq-ico"></i></div><div class="faq-a"><div class="faq-a-in">Com dedicação de 1-2 horas por dia, em 2-4 semanas você já cria seus primeiros projetos. Em 1-2 meses você estará apto a vender e faturar com isso.</div></div></div>
+    <div class="faq-item rev d3"><div class="faq-q" onclick="tFaq(this)"><span class="faq-q-t">Quais formas de pagamento são aceitas?</span><i class="fas fa-plus faq-ico"></i></div><div class="faq-a"><div class="faq-a-in">Aceitamos PIX, transferência bancária e outros meios combinados pelo Discord. Para projetos maiores, 50% de entrada e 50% na entrega.</div></div></div>
+    <div class="faq-item rev d4"><div class="faq-q" onclick="tFaq(this)"><span class="faq-q-t">Qual é o prazo de entrega?</span><i class="fas fa-plus faq-ico"></i></div><div class="faq-a"><div class="faq-a-in">Bots simples: 1-3 dias. Scripts FiveM: 2-5 dias. Sites completos: 5-15 dias. O prazo é sempre acordado antes do pagamento.</div></div></div>
+    <div class="faq-item rev d5"><div class="faq-q" onclick="tFaq(this)"><span class="faq-q-t">O código fica sendo meu?</span><i class="fas fa-plus faq-ico"></i></div><div class="faq-a"><div class="faq-a-in">Sim! Após pagamento completo todos os direitos são seus. Código limpo, comentado e documentado para editar como quiser.</div></div></div>
+  </div>
+</section>
+
+<!-- LIVE STATS BAR -->
+<section id="livestats" style="padding:40px 64px;background:var(--bg3);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:24px;text-align:center;position:relative;z-index:2;">
+    <div class="rev">
+      <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--red);margin-bottom:8px;">RESPOSTA MÉDIA</div>
+      <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--text);">~<span style="color:var(--red);">2h</span></div>
+      <div style="font-size:8px;letter-spacing:3px;color:var(--text3);margin-top:4px;">TEMPO DE RESPOSTA</div>
+    </div>
+    <div style="width:1px;height:50px;background:var(--border);"></div>
+    <div class="rev d1">
+      <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--red);margin-bottom:8px;">DISPONIBILIDADE</div>
+      <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--text);">24<span style="color:var(--red);">/7</span></div>
+      <div style="font-size:8px;letter-spacing:3px;color:var(--text3);margin-top:4px;">SUPORTE ATIVO</div>
+    </div>
+    <div style="width:1px;height:50px;background:var(--border);"></div>
+    <div class="rev d2">
+      <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--red);margin-bottom:8px;">FORMAS DE CONTATO</div>
+      <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--text);"><span style="color:var(--red);">3</span></div>
+      <div style="font-size:8px;letter-spacing:3px;color:var(--text3);margin-top:4px;">DISCORD · INSTA · EMAIL</div>
+    </div>
+    <div style="width:1px;height:50px;background:var(--border);"></div>
+    <div class="rev d3" style="display:flex;flex-direction:column;align-items:center;">
+      <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--red);margin-bottom:8px;">STATUS ATUAL</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88;animation:sp2 2s ease-in-out infinite;"></div>
+        <div style="font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:#00ff88;">ONLINE</div>
+      </div>
+      <div style="font-size:8px;letter-spacing:3px;color:var(--text3);margin-top:4px;">ACEITANDO PROJETOS</div>
+    </div>
+  </div>
+</section>
+<style>
+@keyframes sp2{0%,100%{opacity:1;box-shadow:0 0 8px #00ff88;}50%{opacity:0.3;box-shadow:none;}}
+@media(max-width:768px){#livestats{padding:32px 24px;}#livestats [style*="width:1px"]{display:none;}}
+</style>
+
+<div class="sdiv"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="ci">
+    <span class="slabel rev">// CONTATO</span>
+    <h2 class="stitle rev d1">Vamos <em>conversar</em></h2>
+    <p class="ssub rev d2">Tem um projeto em mente ou quer iniciar a mentoria? Respondo em até 2 horas.</p>
+    <div class="cms rev d3">
+      <a href="https://discord.com/users/1142470344515530752" target="_blank" class="cm">
+        <div class="cmi"><i class="fab fa-discord"></i></div>
+        <div class="cmt"><div class="cml">DISCORD — PRINCIPAL</div><div class="cmv">ghost#developer</div></div>
+        <i class="fas fa-arrow-right cma"></i>
+      </a>
+      <a href="https://www.instagram.com/m.g.l_91/" target="_blank" class="cm">
+        <div class="cmi"><i class="fab fa-instagram"></i></div>
+        <div class="cmt"><div class="cml">INSTAGRAM</div><div class="cmv">@m.g.l_91</div></div>
+        <i class="fas fa-arrow-right cma"></i>
+      </a>
+      <a href="mailto:salvianom414@gmail.com" class="cm">
+        <div class="cmi"><i class="fas fa-envelope"></i></div>
+        <div class="cmt"><div class="cml">EMAIL — GMAIL</div><div class="cmv">salvianom414@gmail.com</div></div>
+        <i class="fas fa-arrow-right cma"></i>
+      </a>
+    </div>
+  </div>
+  <div class="cf rev d2">
+    <div class="fg"><label class="fl">SEU NOME</label><input type="text" class="fi" id="f1" placeholder="Como posso te chamar?"></div>
+    <div class="fg"><label class="fl">DISCORD / INSTAGRAM</label><input type="text" class="fi" id="f2" placeholder="Para eu te responder..."></div>
+    <div class="fg"><label class="fl">EMAIL (OPCIONAL)</label><input type="email" class="fi" id="f5" placeholder="salvianom414@gmail.com"></div>
+    <div class="fg"><label class="fl">INTERESSE</label>
+      <select class="fsel" id="f3">
+        <option value="">Selecione...</option>
+        <option>Bot Discord Personalizado</option>
+        <option>Site Personalizado</option>
+        <option>Script FiveM</option>
+        <option>Mentoria Full Stack</option>
+        <option>Painel Web</option>
+        <option>Automação</option>
+        <option>Consultoria</option>
+        <option>Outro</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">MENSAGEM</label><textarea class="ft" id="f4" placeholder="Descreva o que você precisa..."></textarea></div>
+    <button class="fsub" onclick="submitForm()">ENVIAR MENSAGEM</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <div class="ft-logo">GH<em>0</em>ST</div>
+      <p class="ft-desc">Soluções digitais premium e mentoria de desenvolvimento para quem quer entrar no mercado e lucrar.</p>
+      <div class="ft-socs">
+        <a href="https://discord.com/users/1142470344515530752" target="_blank" class="fsoc"><i class="fab fa-discord"></i></a>
+        <a href="https://www.instagram.com/m.g.l_91/" target="_blank" class="fsoc"><i class="fab fa-instagram"></i></a>
+        <a href="mailto:salvianom414@gmail.com" class="fsoc"><i class="fas fa-envelope"></i></a>
+        <a href="https://fivem.net/" target="_blank" class="fsoc"><i class="fas fa-gamepad"></i></a>
+      </div>
+    </div>
+    <div class="ft-col"><div class="ft-col-t">Serviços</div><ul>
+      <li><a href="#custom">Bot Personalizado</a></li>
+      <li><a href="#custom">Site Personalizado</a></li>
+      <li><a href="#mentorship">Mentoria Dev</a></li>
+      <li><a href="#products">Scripts FiveM</a></li>
+    </ul></div>
+    <div class="ft-col"><div class="ft-col-t">Links</div><ul>
+      <li><a href="#how">Como Funciona</a></li>
+      <li><a href="#about">Sobre</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul></div>
+    <div class="ft-col"><div class="ft-col-t">Contato</div><ul>
+      <li><a href="https://discord.com/users/1142470344515530752" target="_blank">Discord</a></li>
+      <li><a href="https://www.instagram.com/m.g.l_91/" target="_blank">Instagram</a></li>
+      <li><a href="mailto:salvianom414@gmail.com">Email</a></li>
+      <li><a href="#contact">Formulário</a></li>
+    </ul></div>
+  </div>
+  <div class="ft-bottom">
+    <div class="ft-copy">© 2026 GHOST STORE — TODOS OS DIREITOS RESERVADOS</div>
+    <div class="ft-copy">DESENVOLVIDO POR GHOST</div>
+  </div>
+</footer>
 
 <script>
-/* ── BOOT ── */
-const bootMsgs=[
-  '[SYS] Initializing kernel...','[NET] Establishing encrypted tunnel...',
-  '[SEC] Loading firewall modules...','[ID]  Authenticating GHOST_ID...',
-  '[MEM] Allocating virtual memory...','[GFX] Rendering engine ready...',
-  '[AUD] Audio subsystem loaded...','[SYS] All systems nominal.',
-];
-const bootContainer=document.getElementById('bootLines');
-let bi=0;
-function nextBoot(){
-  if(bi>=bootMsgs.length){setTimeout(()=>document.getElementById('bootPrompt').classList.add('show'),200);return;}
-  const div=document.createElement('div');div.className='boot-line';
-  div.innerHTML=`${bootMsgs[bi++]} <span class="ok">&lt;OK&gt;</span>`;
-  bootContainer.appendChild(div);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>div.classList.add('show')));
-  setTimeout(nextBoot,230+Math.random()*170);
-}
-setTimeout(nextBoot,400);
+/* LOADER */
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('done'),2200));
 
-/* ── AVATAR ── */
-async function loadAvatar(){
-  try{const r=await fetch('/token',{cache:'no-store'});const d=await r.json();
-    document.getElementById('avatar').src='/avatar?token='+d.token+'&t='+Date.now();}catch(e){}
+/* MOBILE MENU */
+function toggleMenu(){
+  const ham=document.getElementById('navHam');
+  const menu=document.getElementById('mobileMenu');
+  const overlay=document.getElementById('mobOverlay');
+  ham.classList.toggle('open');
+  menu.classList.toggle('open');
+  overlay.classList.toggle('open');
+  document.body.style.overflow=menu.classList.contains('open')?'hidden':'';
 }
 
-/* ── CLOCK ── */
-function updateClock(){
-  const now=new Date();
-  const h=String(now.getHours()).padStart(2,'0');
-  const m=String(now.getMinutes()).padStart(2,'0');
-  const s=String(now.getSeconds()).padStart(2,'0');
-  document.getElementById('clock').textContent=`${h}:${m}:${s}`;
-}
-setInterval(updateClock,1000);updateClock();
-
-/* ── UPTIME ── */
-let startTime=null;
-function updateUptime(){
-  if(!startTime)return;
-  const s=Math.floor((Date.now()-startTime)/1000);
-  const h=String(Math.floor(s/3600)).padStart(2,'0');
-  const m=String(Math.floor((s%3600)/60)).padStart(2,'0');
-  const sec=String(s%60).padStart(2,'0');
-  document.getElementById('uptime').textContent=`SYS_UPTIME :: ${h}:${m}:${sec}`;
-}
-setInterval(updateUptime,1000);
-
-/* ── VISITORS ── */
-function animateCount(){
-  const base=Math.floor(Math.random()*300+150);
-  const el=document.getElementById('visitCount');
-  let c=0;const step=Math.ceil(base/40);
-  const iv=setInterval(()=>{c=Math.min(c+step,base);el.textContent=c;if(c>=base)clearInterval(iv);},30);
-  setInterval(()=>{const b=Math.floor(Math.random()*3);if(b>0)el.textContent=parseInt(el.textContent)+b;},8000);
-}
-
-/* ── MUSIC TOGGLE ── */
-const music=document.getElementById('music');
-const musicBtn=document.getElementById('musicBtn');
-const musicIcon=document.getElementById('musicIcon');
-let musicPlaying=false;
-musicBtn.addEventListener('click',()=>{
-  if(musicPlaying){music.pause();musicBtn.classList.remove('playing');musicIcon.className='fas fa-volume-mute';}
-  else{music.play().catch(()=>{});musicBtn.classList.add('playing');musicIcon.className='fas fa-volume-up';}
-  musicPlaying=!musicPlaying;
+/* SCROLL */
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  document.getElementById('progress').style.width=((h.scrollTop/(h.scrollHeight-h.clientHeight))*100)+'%';
+  document.getElementById('btt').classList.toggle('show',window.scrollY>400);
+  document.getElementById('nav').classList.toggle('compact',window.scrollY>80);
 });
 
-/* ── TYPING NAME ── */
-function typeName(cb){
-  const text='GHOST';const el=document.getElementById('nameText');
-  const caret=document.getElementById('nameCaret');
-  let i=0;
-  const iv=setInterval(()=>{
-    el.textContent=text.slice(0,++i);
-    if(i>=text.length){clearInterval(iv);setTimeout(()=>{caret.style.display='none';if(cb)cb();},600);}
-  },120);
-}
-
-/* ── EASTER EGG: click name ── */
-let glitching=false;
-document.getElementById('nameEl').addEventListener('click',()=>{
-  if(glitching)return;glitching=true;
-  const ov=document.getElementById('glitchOverlay');
-  ov.classList.add('active');
-  const card=document.getElementById('card');
-  const saved=card.style.transition;
-  card.style.transition='transform 0.05s';
-  [[-6,2],[5,-3],[-3,4],[4,-2],[0,0]].forEach(([x,y],i)=>{
-    setTimeout(()=>{card.style.transform=`perspective(1000px) translateX(${x}px) translateY(${y}px)`;},i*70);
-  });
-  setTimeout(()=>{card.style.transition=saved;card.style.transform='perspective(1000px)';},400);
-  setTimeout(()=>{ov.classList.remove('active');glitching=false;},800);
-});
-
-/* ── HACK MODE: digitar "GHOST" ── */
-let hackBuffer='';let hackActive=false;
-document.addEventListener('keydown',e=>{
-  if(['F12','F5'].includes(e.key))return;
-  hackBuffer=(hackBuffer+e.key.toUpperCase()).slice(-5);
-  if(hackBuffer==='GHOST'&&!hackActive){
-    hackActive=true;
-    const ov=document.getElementById('hackOverlay');
-    const msg=document.getElementById('hackMsg');
-    ov.classList.add('on');msg.classList.add('on');
-    // matrix vira verde
-    matrixColor='#00ff00';
-    setTimeout(()=>{
-      ov.classList.remove('on');msg.classList.remove('on');
-      matrixColor='#ff5555';
-      hackActive=false;hackBuffer='';
-    },3000);
-  }
-});
-
-/* ── 3D TILT ── */
-const card=document.getElementById('card');
-const mainEl=document.getElementById('main');
-mainEl.addEventListener('mousemove',e=>{
-  if(window.innerWidth<=600)return;
-  const r=card.getBoundingClientRect();
-  const cx=r.left+r.width/2,cy=r.top+r.height/2;
-  const dx=(e.clientX-cx)/r.width,dy=(e.clientY-cy)/r.height;
-  const tilt=10;
-  card.style.transform=`perspective(800px) rotateY(${dx*tilt}deg) rotateX(${-dy*tilt}deg)`;
-  card.style.boxShadow=`${-dx*15}px ${-dy*15}px 40px rgba(255,0,0,0.12)`;
-});
-mainEl.addEventListener('mouseleave',()=>{
-  card.style.transform='perspective(800px) rotateY(0) rotateX(0)';
-  card.style.boxShadow='';
-});
-
-/* ── RIPPLE on links ── */
-document.querySelectorAll('.links a').forEach(a=>{
-  a.addEventListener('click',e=>{
-    const r=a.getBoundingClientRect();
-    const rip=document.createElement('span');
-    rip.className='ripple';
-    const size=Math.max(r.width,r.height);
-    rip.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-r.left-size/2}px;top:${e.clientY-r.top-size/2}px;`;
-    a.appendChild(rip);
-    setTimeout(()=>rip.remove(),600);
-  });
-});
-
-/* ── CURSOR hover on links ── */
-document.querySelectorAll('.links a,.skill,#nameEl,#musicBtn').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{
-    document.getElementById('cursor').classList.add('hover');
-    document.getElementById('cursorRing').classList.add('hover');
-  });
-  el.addEventListener('mouseleave',()=>{
-    document.getElementById('cursor').classList.remove('hover');
-    document.getElementById('cursorRing').classList.remove('hover');
-  });
-});
-
-/* ── ANIMATE IN ── */
-function animateIn(){
-  setTimeout(()=>card.classList.add('in'),100);
-  setTimeout(()=>typeName(),600);
-  [['b1',700],['b2',1200],['b3',1700]].forEach(([id,d])=>setTimeout(()=>document.getElementById(id).classList.add('typed'),d));
-  [0,1,2,3,4,5].forEach(i=>setTimeout(()=>document.getElementById('sk'+i).classList.add('in'),1000+i*100));
-  [['l1',900],['l2',1100],['l3',1300]].forEach(([id,d])=>setTimeout(()=>document.getElementById(id).classList.add('in'),d));
-  setTimeout(animateCount,800);
-}
-
-/* ── START ── */
-let started=false;
-function start(){
-  if(started)return;started=true;startTime=Date.now();
-  document.getElementById('intro').classList.add('hide');
-  setTimeout(()=>document.getElementById('intro').style.display='none',900);
-  setTimeout(()=>{document.getElementById('main').classList.add('show');animateIn();},500);
-  music.volume=0.2;music.play().then(()=>{musicPlaying=true;musicBtn.classList.add('playing');musicIcon.className='fas fa-volume-up';}).catch(()=>{});
-  loadAvatar();
-}
-document.getElementById('intro').addEventListener('click',start);
-
-/* ── CURSOR ── */
-const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
-let mx=0,my=0,cx=0,cy=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
-(function loop(){
-  cx+=(mx-cx)*0.28;cy+=(my-cy)*0.28;rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;
-  cursor.style.transform=`translate(${cx-2.5}px,${cy-2.5}px)`;
-  ring.style.transform=`translate(${rx-13}px,${ry-13}px)`;
-  requestAnimationFrame(loop);
-})();
-
-/* ── MATRIX ── */
-const mc=document.getElementById('matrix'),mctx=mc.getContext('2d');
-let matrixColor='#ff5555';
-function mresize(){mc.width=innerWidth;mc.height=innerHeight;}
-mresize();window.addEventListener('resize',mresize);
-const chars='01アイウエオカキク∑ΔΩ∇XYZ';const fs=14;let drops=[];
-function initD(){drops=Array(Math.floor(mc.width/fs)).fill(1);}
-initD();window.addEventListener('resize',initD);
-setInterval(()=>{
-  mctx.fillStyle='rgba(0,0,0,0.052)';mctx.fillRect(0,0,mc.width,mc.height);
-  for(let i=0;i<drops.length;i++){
-    const ch=chars[Math.floor(Math.random()*chars.length)];
-    mctx.fillStyle=matrixColor;mctx.font=`bold ${fs}px monospace`;mctx.fillText(ch,i*fs,drops[i]*fs);
-    if(drops[i]>1){mctx.fillStyle='rgba(150,0,0,0.45)';mctx.font=`${fs}px monospace`;
-      mctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*fs,(drops[i]-1)*fs);}
-    if(drops[i]*fs>mc.height&&Math.random()>0.975)drops[i]=0;drops[i]++;
-  }
-},36);
-
-/* ── PARTICLES ── */
-const pc=document.getElementById('particles'),pctx=pc.getContext('2d');
-function presize(){pc.width=innerWidth;pc.height=innerHeight;}
-presize();window.addEventListener('resize',presize);
-const pts=Array.from({length:40},()=>({
-  x:Math.random()*innerWidth,y:Math.random()*innerHeight,
-  vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,
-  r:Math.random()*1.4+0.2,o:Math.random()*0.35+0.08
-}));
-(function drawP(){
-  pctx.clearRect(0,0,pc.width,pc.height);
-  pts.forEach(p=>{
-    p.x+=p.vx;p.y+=p.vy;
-    if(p.x<0)p.x=pc.width;if(p.x>pc.width)p.x=0;
-    if(p.y<0)p.y=pc.height;if(p.y>pc.height)p.y=0;
-    pctx.beginPath();pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-    pctx.fillStyle=`rgba(255,0,0,${p.o})`;pctx.fill();
-  });
-  requestAnimationFrame(drawP);
-})();
-
-/* ── VISUALIZER ── */
-const vizEl=document.getElementById('visualizer');
-const BAR_COUNT=22;const bars=[];
-for(let i=0;i<BAR_COUNT;i++){
-  const b=document.createElement('div');b.className='vbar';b.style.height='2px';
-  vizEl.appendChild(b);bars.push(b);
-}
-let vizT=0;
-(function animViz(){
-  vizT+=0.045;
-  bars.forEach((b,i)=>{
-    const wave=Math.sin(vizT+i*0.45)*0.5+0.5;
-    const wave2=Math.sin(vizT*1.7+i*0.3)*0.3+0.3;
-    const h=Math.max(2,Math.round((wave*wave2+0.1)*20));
-    b.style.height=h+'px';
-    const c=hackActive?`rgba(0,255,0,${0.3+wave*0.6})`:`rgba(255,${Math.round(wave*60)},${Math.round(wave*60)},${0.3+wave*0.6})`;
-    b.style.background=`linear-gradient(to top,${c},rgba(255,100,100,0.2))`;
-  });
-  requestAnimationFrame(animViz);
-})();
-</script>
-
-<script>
-/* 🔒 PROTEÇÃO */
-document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('selectstart',e=>e.preventDefault());
-document.addEventListener('dragstart',e=>e.preventDefault());
-document.addEventListener('keydown',e=>{
-  if([e.ctrlKey&&e.key==='u',e.ctrlKey&&e.key==='s',e.ctrlKey&&e.key==='c',
-      e.ctrlKey&&e.key==='a',e.ctrlKey&&e.key==='p',
-      e.ctrlKey&&e.shiftKey&&e.key==='I',e.ctrlKey&&e.shiftKey&&e.key==='J',
-      e.ctrlKey&&e.shiftKey&&e.key==='C',e.key==='F12',e.key==='PrintScreen'
-  ].some(Boolean))e.preventDefault();
-});
-(function(){
-  const t=160;let o=false;
-  setInterval(()=>{
-    const w=window.outerWidth-window.innerWidth>t,h=window.outerHeight-window.innerHeight>t;
-    if((w||h)&&!o){o=true;document.body.innerHTML='<div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#000;color:#ff0000;font-family:monospace;font-size:14px;text-align:center;flex-direction:column;gap:16px;letter-spacing:4px">⛔<br>ACESSO NEGADO<br><span style="font-size:9px;opacity:0.4">DevTools detectado</span></div>';}
-    if(!w&&!h)o=false;
+/* TIMER */
+(function(){let h=23,m=59,s=59;const el=document.getElementById('dTimer');
+  setInterval(()=>{s--;if(s<0){s=59;m--;}if(m<0){m=59;h--;}if(h<0){h=23;m=59;s=59;}
+    el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   },1000);
 })();
-window.addEventListener('beforeprint',()=>document.body.style.display='none');
-window.addEventListener('afterprint',()=>document.body.style.display='');
-document.addEventListener('copy',e=>e.preventDefault());
-document.addEventListener('cut',e=>e.preventDefault());
+
+/* CURSOR */
+const dot=document.getElementById('curDot'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx-2.5}px,${my-2.5}px)`;});
+(function l(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.transform=`translate(${rx-14}px,${ry-14}px)`;requestAnimationFrame(l);})();
+document.querySelectorAll('a,button,.pc,.askill,.faq-q,.how-step,.gg-card,.custom-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('on'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('on'));
+});
+
+/* CANVAS */
+const cv=document.getElementById('bgc'),ctx=cv.getContext('2d');
+function rsz(){cv.width=innerWidth;cv.height=innerHeight;}rsz();window.addEventListener('resize',rsz);
+const pts=Array.from({length:55},()=>({
+  x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+  vx:(Math.random()-0.5)*0.22,vy:(Math.random()-0.5)*0.22,
+  r:Math.random()*1.2+0.2,o:Math.random()*0.22+0.04
+}));
+(function dp(){ctx.clearRect(0,0,cv.width,cv.height);
+  pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;
+    if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(200,16,46,${p.o})`;ctx.fill();});
+  requestAnimationFrame(dp);})();
+
+/* REVEAL */
+const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});},{threshold:0.08});
+document.querySelectorAll('.rev').forEach(el=>obs.observe(el));
+
+/* COUNTER */
+function animN(el){const t=parseInt(el.dataset.target),sup=el.querySelector('sup').outerHTML;
+  let c=0;const step=Math.ceil(t/55);
+  const iv=setInterval(()=>{c=Math.min(c+step,t);el.innerHTML=c+sup;if(c>=t)clearInterval(iv);},22);}
+const sObs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('[data-target]').forEach(animN);sObs.disconnect();}});},{threshold:0.5});
+const hs=document.querySelector('.hero-stats');if(hs)sObs.observe(hs);
+
+/* FAQ */
+function tFaq(el){const item=el.parentElement,open=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!open)item.classList.add('open');}
+
+/* MODAL */
+function openModal(tag,title,desc,price){
+  document.getElementById('mTag').textContent='// '+tag;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mDesc').textContent=desc;
+  document.getElementById('mPrice').innerHTML=price+(price==='SOB CONSULTA'?'':' <em>BRL</em>');
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+function handleBuy(){closeModal();window.open('https://discord.com/users/1142470344515530752','_blank');showToast('✓ ABRINDO DISCORD...');}
+
+/* RIPPLE */
+document.querySelectorAll('.pc,.custom-card').forEach(card=>{
+  card.addEventListener('click',e=>{
+    const r=card.getBoundingClientRect(),rip=document.createElement('span');
+    rip.className='ripple';const s=Math.max(r.width,r.height);
+    rip.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px;`;
+    card.appendChild(rip);setTimeout(()=>rip.remove(),600);
+  });
+});
+
+/* TOAST */
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+/* FORM */
+function submitForm(){
+  const ids=['f1','f2','f3','f4'];let ok=true;
+  ids.forEach(id=>{if(!document.getElementById(id).value.trim())ok=false;});
+  if(!ok){showToast('⚠ PREENCHA TODOS OS CAMPOS');return;}
+  window.open('https://discord.com/users/1142470344515530752','_blank');
+  showToast('✓ REDIRECIONANDO PARA O DISCORD...');
+  ids.forEach(id=>document.getElementById(id).value='');
+}
+
+/* SMOOTH NAV */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});});
+});
+
+/* ── FLOATING SOCIAL ICONS ── */
+(function(){
+  const container=document.getElementById('floatIcons');
+
+  // Icon definitions: class, color, glow color
+  const icons=[
+    {cls:'fab fa-instagram',   color:'#E1306C', glow:'rgba(225,48,108,0.3)'},
+    {cls:'fab fa-discord',     color:'#5865F2', glow:'rgba(88,101,242,0.3)'},
+    {cls:'fas fa-gamepad',     color:'#c8102e', glow:'rgba(200,16,46,0.3)'},
+    {cls:'fas fa-envelope',    color:'#EA4335', glow:'rgba(234,67,53,0.3)'},
+    {cls:'fab fa-github',      color:'rgba(232,224,212,0.4)', glow:'rgba(232,224,212,0.1)'},
+    {cls:'fab fa-node-js',     color:'#68A063', glow:'rgba(104,160,99,0.25)'},
+    {cls:'fab fa-js',          color:'#F7DF1E', glow:'rgba(247,223,30,0.2)'},
+    {cls:'fab fa-python',      color:'#3776AB', glow:'rgba(55,118,171,0.25)'},
+    {cls:'fas fa-code',        color:'rgba(200,16,46,0.5)', glow:'rgba(200,16,46,0.15)'},
+    {cls:'fas fa-terminal',    color:'rgba(232,224,212,0.3)', glow:'none'},
+    {cls:'fab fa-instagram',   color:'#E1306C', glow:'rgba(225,48,108,0.25)'},
+    {cls:'fab fa-discord',     color:'#5865F2', glow:'rgba(88,101,242,0.25)'},
+    {cls:'fas fa-robot',       color:'rgba(200,16,46,0.5)', glow:'rgba(200,16,46,0.15)'},
+    {cls:'fas fa-globe',       color:'rgba(232,224,212,0.35)', glow:'none'},
+  ];
+
+  function spawnIcon(){
+    const ic=icons[Math.floor(Math.random()*icons.length)];
+    const el=document.createElement('div');
+    el.className='ficon';
+
+    const size=Math.random()*28+18; // 18-46px
+    const left=Math.random()*96+2;  // 2-98% from left
+    const dur=Math.random()*18+12;  // 12-30s
+    const delay=Math.random()*4;    // 0-4s delay
+    const drift=(Math.random()-0.5)*120; // horizontal drift
+
+    el.innerHTML=`<i class="${ic.cls}"></i>`;
+    el.style.cssText=`
+      left:${left}%;
+      bottom:-60px;
+      font-size:${size}px;
+      color:${ic.color};
+      filter:drop-shadow(0 0 8px ${ic.glow});
+      animation-duration:${dur}s;
+      animation-delay:${delay}s;
+      animation-name:floatUp;
+      animation-timing-function:linear;
+      animation-iteration-count:1;
+      --drift:${drift}px;
+    `;
+
+    // Add horizontal drift via a wrapper trick with keyframe override
+    el.style.setProperty('--drift', drift+'px');
+
+    container.appendChild(el);
+    setTimeout(()=>el.remove(),(dur+delay+1)*1000);
+  }
+
+  // Override keyframe to include drift
+  const style=document.createElement('style');
+  style.textContent=`
+    @keyframes floatUp{
+      0%  {opacity:0;  transform:translateY(0)   translateX(0)      rotate(0deg)   scale(0.7);}
+      8%  {opacity:1;}
+      50% {transform:translateY(-55vh) translateX(calc(var(--drift)*0.5)) rotate(180deg) scale(1);}
+      90% {opacity:0.5;}
+      100%{opacity:0;  transform:translateY(-115vh) translateX(var(--drift)) rotate(360deg) scale(1.1);}
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Spawn initial batch staggered
+  for(let i=0;i<8;i++){
+    setTimeout(spawnIcon, i*800);
+  }
+  // Then keep spawning
+  setInterval(spawnIcon, 1800);
+})();
 </script>
 </body>
 </html>

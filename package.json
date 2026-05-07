@@ -1,6 +1,7 @@
 {
-  "name": "ghost-site",
+  "name": "ghost-store",
   "version": "1.0.0",
+  "description": "Ghost — Site pessoal e loja de produtos digitais",
   "scripts": {
     "start": "node server.js"
   },
